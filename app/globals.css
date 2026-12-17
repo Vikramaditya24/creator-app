@@ -92,9 +92,12 @@ button:enabled { cursor: pointer; }
   color: #efefef;
 }
 .hero-title {
-  margin: 20px auto;
+  margin: 0 auto;
   font: bold 48px/56px Arial, sans-serif;
   width: min(100%, 664px);
+  /* Keep the blurred heading centered behind the card on short screens. */
+  position: absolute;
+  inset: max(48px, 50% - 310px) 0 auto;
   display: flex;
   justify-content: space-between;
   white-space: nowrap;

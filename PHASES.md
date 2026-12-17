@@ -31,3 +31,7 @@ Checkpoint tag **phase-1** on main. Visual approval pending.
 The production build, TypeScript check, npm ci dry run and both compiled-output tests passed on Windows. Registry DNS was unavailable. npm installed cached packages. Regenerate and validate the lockfile on a connected build host before deployment because optional binaries for other platforms have incomplete metadata.
 
 The in-app browser timed out reaching the local servers. Browser comparison, keyboard checks and responsive review remain open. Confirm 20px and 16px type sizes, the 8px field radius, decorative backdrop and text rasterization against the PNG. The phone toggle is a preview. Authentication, actual provider connections, error variants and navigation remain outside this checkpoint.
+
+### Phase 1 screenshot review
+
+The supplied desktop screenshot is consistent with 1.25 physical pixels per CSS pixel. Card width and control heights agree with the design at that scale. Adjusted the decorative heading to prevent trailing overflow and follow the card vertically. A native-size visual comparison is still pending.
