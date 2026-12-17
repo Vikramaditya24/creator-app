@@ -52,13 +52,16 @@ function Sample({data}:{data:Profile}) {
   </div>;
 }
 
-export function Website({data,edit,exit}:{data:Profile;edit:()=>void;exit:()=>void}) {
-  const [accent, setAccent] = useState(colors.Purple);
-  const [font, setFont] = useState("Geist");
+export function Website({data,edit,exit,theme,update}:{
+  data:Profile; edit:()=>void; exit:()=>void;
+  theme:{accent:string;font:string};
+  update:(theme:{accent:string;font:string})=>void;
+}) {
+  const {accent,font} = theme;
   const [skip, setSkip] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(()=>{title.current?.focus();},[]);
+  useEffect(()=>{title.current?.focus({preventScroll:true}); window.scrollTo(0,0);},[]);
   function finish(skipped:boolean) {
     setSkip(skipped);
     dialog.current?.showModal();
@@ -77,13 +80,13 @@ export function Website({data,edit,exit}:{data:Profile;edit:()=>void;exit:()=>vo
           <p>Pick a look for your site. You can change this anytime.</p>
           <fieldset><legend>Color</legend><div className="colors">
             {Object.entries(colors).map(([name,color])=>
-              <button key={name} aria-pressed={color===accent} onClick={()=>setAccent(color)}>
+              <button key={name} aria-pressed={color===accent} onClick={()=>update({...theme,accent:color})}>
                 <span style={{background:color}}/>{name}
               </button>)}
           </div></fieldset>
           <fieldset><legend>Font</legend><div className="fonts">
             {fonts.map(name=><button key={name} aria-pressed={font===name}
-              onClick={()=>setFont(name)}><span style={{fontFamily:name==="Geist"?"inherit":name+", sans-serif"}}>Aa</span>{name}</button>)}
+              onClick={()=>update({...theme,font:name})}><span aria-hidden="true" style={{fontFamily:name==="Geist"?"inherit":name+", sans-serif"}}>Aa</span>{name}</button>)}
           </div></fieldset>
         </div>
         <div className="benefits">

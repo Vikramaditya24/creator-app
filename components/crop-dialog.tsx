@@ -61,8 +61,8 @@ export function CropDialog({image, cancel, retry, save}: Props) {
           onKeyDown={e => {
             if (!e.key.startsWith("Arrow")) return;
             e.preventDefault();
-            pan(g.dx+(e.key==="ArrowLeft"?-.02:e.key==="ArrowRight"?.02:0),
-                g.dy+(e.key==="ArrowUp"?-.02:e.key==="ArrowDown"?.02:0));
+            pan(g.dx+(e.key==="ArrowLeft"?-.02:e.key==="ArrowRight" ? 0.02 : 0),
+                g.dy+(e.key==="ArrowUp"?-.02:e.key==="ArrowDown" ? 0.02 : 0));
           }}>
           <img src={image.src} draggable={false} alt="" style={{
             width:w*g.scale*100+"%",left:(.5+g.dx)*100+"%",top:(.5+g.dy)*100+"%"
@@ -72,7 +72,7 @@ export function CropDialog({image, cancel, retry, save}: Props) {
           {[16,20].map(size=><svg key={size} width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M2 3h16v14H2zM2 13l5-5 9 9m-5-5 3-3 4 4"/><circle cx="13" cy="6" r="1"/>
           </svg>)}
-          <input type="range" aria-label="Zoom" min={0.75} max={3} step={0.01} value={zoom}
+          <input type="range" aria-label="Zoom" min={0.75} max={1.75} step={0.01} value={zoom}
             onChange={e=>setZoom(Number(e.target.value))}/>
         </div>
       </>}

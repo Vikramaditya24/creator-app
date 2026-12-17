@@ -1,9 +1,9 @@
 main:has(.website) {display:block;padding:0;background:white}
 main:has(.website) .landing {display:none}
-.website {max-width:1440px;margin:auto;padding:40px 48px 160px;color:#353241}
+.website {width:100%;max-width:1440px;margin:auto;padding:40px 48px 160px;color:#353241}
 .website h1 {text-align:center;outline:none;font-size:30px;line-height:36px;font-weight:700}
 .website>p {text-align:center;font-size:15px;line-height:24px;color:#5f5f69}
-.workspace {margin-top:40px;display:grid;gap:24px;grid-template-columns:minmax(0,800px) minmax(355px,512px)}
+.workspace {margin-top:40px;display:grid;gap:24px;grid-template-columns:minmax(0,800px) minmax(355px,1fr)}
 .preview,.workspace aside>div {border-radius:16px;border:1px solid #e2e0e6;box-shadow:0 4px 12px #0000000d;overflow:hidden}
 .preview {container-type:inline-size;align-self:start;box-shadow:0 8px 20px #0001}
 .workspace aside {display:grid;grid-template-rows:1fr auto;gap:14px;padding-top:4px;min-width:0}
@@ -37,7 +37,7 @@ main:has(.website) .landing {display:none}
 .mini-nav b,.subscriptions small {margin-left:auto}
 .mini-nav span,.mini-person span,.plan span {display:block;border-radius:.4em;padding:.8em 1.4em;background:var(--accent);color:white;text-align:center}
 .mini-nav u {text-underline-offset:.6em;text-decoration-thickness:.2em}
-.mini-columns {display:grid;grid-template-columns:211fr 302fr 165fr;gap:1.55em;margin:3.5em 5.4em 0}
+.mini-columns {display:grid;grid-template-columns:211fr 302fr 165fr;gap:1.55em;margin:3.5em 6.45em 0 5.4em}
 .mini-columns article {background:#f1efeb;border-radius:1.2em;overflow:hidden}
 .mini-person {text-align:center;overflow-wrap:anywhere}
 .cover {width:100%;border-radius:1.5em}
@@ -50,7 +50,7 @@ main:has(.website) .landing {display:none}
 .highlights {margin-top:1.6em;padding:1em}
 .highlights div,.filters {display:flex;gap:.7em}
 .highlights small {text-align:center;flex:1}
-.highlights small:before {content:"";display:block;background:url(/brand.png) center/cover;height:6em;margin:1em 0}
+.highlights small:before {content:"";display:block;background:repeating-conic-gradient(#eee 0 25%,#fafafa 0 50%) 0 0/5px 5px;height:6em;margin:1em 0}
 .filters span {border:1px solid #eee;padding:.55em 1em;border-radius:2em}
 .filters span:first-child {background:#353241;color:white}
 .feed b,.feed small {display:block;margin:1em 0}
@@ -65,7 +65,7 @@ main:has(.website) .landing {display:none}
 .event h3 {font-size:1.35em;margin:5em 0 1.1em;font-weight:500}
 .event span {background:white;color:#353241;padding:.65em 1em;border-radius:.6em}
 .subscriptions {margin:2.6em 0 1em}
-.plan {padding:1.5em;margin-bottom:.8em}
+.plan {padding:1.2em 1.5em;margin-bottom:.8em}
 .plan b {font-size:1.45em}
 .plan small {display:block;margin:.8em 0}
 .plan span {font-size:1.15em}
@@ -84,4 +84,15 @@ main:has(.website) .landing {display:none}
   .colors {justify-content:space-between;gap:0}
   .site-actions {flex-direction:column;align-items:center;margin-top:24px}
   .site-actions button,.site-actions button:first-child {width:100%;height:52px}
+}
+
+@container (max-width: 620px) {
+  .browser-sample {font-size:clamp(10px,3.3cqw,14px)}
+  .sample-scroll {height:min(125cqw,520px);overscroll-behavior:contain}
+  .sample-bar {height:3.8em;padding:0 1em}
+  .sample-bar span {font-size:1em;white-space:nowrap}
+  .mini-nav {font-size:.95em;gap:1em;padding:0 1em}
+  .mini-columns {grid-template-columns:minmax(0,1fr);margin:1em;gap:1.5em}
+  .cover {height:15em;object-fit:cover;object-position:50% 25%}
+  .event h3 {margin-top:4em}
 }

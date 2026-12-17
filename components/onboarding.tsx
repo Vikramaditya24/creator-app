@@ -6,6 +6,7 @@ import "./onboarding.css";
 
 export function Onboarding({exit}:{exit:()=>void}) {
   const [data, setData] = useState<Profile>({first:"",last:"",username:"",photo:""});
+  const [theme, update] = useState({accent:"#5b32ff",font:"Geist"});
   const [preview, setPreview] = useState(false);
   const [error, setError] = useState("");
   const [photoError, setPhotoError] = useState("");
@@ -50,7 +51,7 @@ export function Onboarding({exit}:{exit:()=>void}) {
     </label>;
   }
 
-  if(preview) return <Website data={data} edit={()=>setPreview(false)} exit={exit}/>;
+  if(preview) return <Website data={data} theme={theme} update={update} edit={()=>setPreview(false)} exit={exit}/>;
   return <section className="onboarding" aria-labelledby="profile-title">
     <form onSubmit={e=>{
       e.preventDefault();
