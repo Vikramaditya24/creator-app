@@ -1,1 +1,112 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #353241;
+  --color-muted: #5f5f69;
+  --color-stroke: #e2e0e6;
+}
+
+body { background: #fefefe; color: var(--color-ink); }
+button:enabled { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+
+.auth-card {
+  --gutter: clamp(1rem, 8vw - 2px, 3rem);
+  width: min(100%, 560px);
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--color-stroke);
+  border-radius: 24px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.auth-card form { padding: var(--gutter) var(--gutter) 32px; }
+.auth-card input {
+  width: 100%;
+  height: 56px;
+  border: 1px solid var(--color-stroke);
+  border-radius: 8px;
+  padding: 0 16px;
+  font-weight: 400;
+}
+.auth-card input::placeholder { color: #696976; }
+.primary {
+  height: 48px;
+  border-radius: 8px;
+  color: white;
+  background: var(--color-ink);
+}
+.primary:disabled { color: #a6a6ad; background: #e5e5e8; }
+.providers {
+  border-top: 1px solid #f0eeeb;
+  padding: 32px var(--gutter) var(--gutter);
+}
+.provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-stroke);
+  background: #fafaf8;
+}
+.provider:hover { border-color: var(--color-muted); }
+
+/* Decorative low-fidelity landing page under the sign-in layer. */
+.landing {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  text-align: center;
+  color: #d4d4d4;
+  filter: blur(2px);
+  font-family: Arial, sans-serif;
+}
+.nav {
+  position: relative;
+  height: 38px;
+  background: #fdfdfd;
+  color: #e4e4e4;
+  font-size: 14px;
+  line-height: 12px;
+}
+.nav::before, .nav::after { content: ""; position: absolute; top: 0; }
+.nav::before { left: 23px; width: 110px; height: 18px; background: #f2f2f2; }
+.nav::after {
+  content: "Join as a Creator";
+  right: 24px;
+  width: 144px;
+  height: 23px;
+  color: white;
+  background: #d2d2d2;
+}
+.landing p {
+  margin-top: 96px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #efefef;
+}
+.hero-title {
+  margin: 20px auto;
+  font: bold 48px/56px Arial, sans-serif;
+  width: min(100%, 664px);
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+.hero-media {
+  position: absolute;
+  inset: 45.2% 0 auto;
+  margin: auto;
+  width: min(1000px, 90%);
+  height: 48%;
+  background: #f7f7f7;
+}
+@media (max-width: 700px) {
+  .landing { display: none; }
+}
