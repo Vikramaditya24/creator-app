@@ -70,3 +70,9 @@ The Figma example uses aanya for both success and conflict. The demo treats it a
 3d9c2fb connects Complete to C0 (3:6382) and Skip to C1 (3:3860). Review /bookings?intro=1 and /bookings directly. Setup currently opens the dashboard demo. Request actions, availability, call controls and unrelated navigation have preview feedback only. No booking is changed. The third upcoming row uses sample data below the frame cutoff.
 
 Compared Edge renders with 1440 × 1024 Figma exports and checked both layouts at 390px. Mobile stacking and menu behavior are inferred. Exact pixel parity and end-to-end interactions remain unverified. Production build and eight existing regression tests passed before final spacing and icon adjustments.
+
+## Phase 4b — Fan request decisions
+
+ff1d370 implements C23 (request drawer), C36 (decline form) and C32 (refund feedback), plus an inferred accept flow and empty pending state. Decline reason, optional note and booking-link preference are stored in the decision for this demo. Accept inserts the call in chronological order. Undo reverses the latest decision for eight seconds. All state is in memory and resets on reload. No real payment, refund, booking or message is sent. The additional conflicting request described in C23 is informational sample copy.
+
+Production build (including TypeScript) and all ten regression tests passed. Figma frames were inspected at enlarged canvas zoom. The local browser connection timed out, so interactive browser validation and exact pixel comparison remain pending.
