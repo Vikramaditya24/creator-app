@@ -23,3 +23,15 @@ Commits use a phase scope such as docs(phase-0) or feat(phase-1). Each phase end
 7. Publish, verify both links in a fresh browser session and document setup.
 
 The sequence is a project plan. The job description leaves the assignment stack and backend scope open.
+
+## Running the first screen
+
+Use Node 24 and npm. From a fresh checkout run `npm install`, then `npm run dev` and open http://localhost:3000. The preview keeps form values in memory. No credentials are sent and no provider sign-in occurs.
+
+For a production review run `npm run build`, `npm test`, then `npm start -- -H 127.0.0.1 -p 3100`. The tests inspect compiled markup and local assets.
+
+### Visual review
+
+Export [3a ACC-001](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=1-1527) as a 1x PNG. Keep it outside Git. With the production server running, use a second terminal to run `npm run compare -- "path/to/reference.png"`. Open http://127.0.0.1:3101 at 100% zoom. The frame is fixed at 1440 × 960. Matching pixels appear black. Scroll below the frame to toggle the difference layer. Check the direct app separately at 390px and 768px for clipping and keyboard focus.
+
+The desktop artwork includes four small raster assets extracted from the supplied frame. The backdrop is reconstructed in CSS. The local font uses the Geist file bundled with the pinned Next.js release. Recheck its path when upgrading Next.js.

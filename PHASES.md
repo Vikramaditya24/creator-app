@@ -17,3 +17,17 @@ Verified 19 distinct named booking IDs in the inventory and reconciled the sign-
 Start with the email sign-in frame at 1440 × 960. Resolve Figma aliases and obtain individual assets before visual review. The earlier npm experiment was outside this repository. Registry DNS failed and the offline cache lacked type metadata. Verify dependency installation before committing a lockfile.
 
 Keep the first review focused on one screen. Record the implementation commits, verification results and any remaining discrepancies here before tagging phase-1.
+
+## Phase 1 · Email entry preview · 17 December 2026
+
+Checkpoint tag **phase-1** on main. Visual approval pending.
+
+| Commit | Result |
+| --- | --- |
+| 14d69c2 | Next.js, TypeScript, Tailwind and Geist |
+| 3e633bb | Sign-in card, provider controls, local contact method toggle, four Figma assets |
+| e670afb | Production HTML and asset tests, local difference viewer |
+
+The production build, TypeScript check, npm ci dry run and both compiled-output tests passed on Windows. Registry DNS was unavailable. npm installed cached packages. Regenerate and validate the lockfile on a connected build host before deployment because optional binaries for other platforms have incomplete metadata.
+
+The in-app browser timed out reaching the local servers. Browser comparison, keyboard checks and responsive review remain open. Confirm 20px and 16px type sizes, the 8px field radius, decorative backdrop and text rasterization against the PNG. The phone toggle is a preview. Authentication, actual provider connections, error variants and navigation remain outside this checkpoint.
