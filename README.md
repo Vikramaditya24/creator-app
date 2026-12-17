@@ -46,6 +46,16 @@ Use sample values only. These are front-end simulations. No reset email or SMS i
 | Recover | Choose Forgot password?, send the link, then try Resend link or Back to Log In. |
 | Register | Enter new.creator@example.com or another valid address. Try weak123 and then Creator@123. Edit returns to the contact form. |
 | Verify mobile | Use 9876543210 or +91 98765 43210. Try 482916, then 123456. Resend becomes available after 30 seconds. |
-| Finish | The demo completion screen lets you start over. Refreshing clears all state. |
+| Finish | Successful authentication opens profile completion. Use Start over in the website confirmation to reset. Refreshing clears all state. |
 
 Run the validation tests with `node --test tools/auth.test.mjs`. Run `npm run build` before `npm test` for the full suite.
+
+## Phase 3 walkthrough
+
+1. Complete any demo login, signup or verification path above.
+2. Enter Aanya Kapoor and try aanya. Select aanya.kapoor from the suggestions. The local reserved names are aanya, support, creators and admin.
+3. Choose a JPG or PNG. Drag or use arrow keys to position the picture, zoom, then save. A photo is required. The 300px recommendation is advisory. Select Replace Photo to change it.
+4. Continue to the website. Switch colors and fonts. The example feed is illustrative. Its subscription and posting controls do not perform transactions.
+5. Complete or skip opens a local confirmation with options to edit, return or start over. Settings survive edits but not refresh. The editor never publishes or uploads your photo. Alternative fonts load from Google Fonts with a system fallback.
+
+Run the crop and handle checks with `node --test tools/profile.test.mjs`.

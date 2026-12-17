@@ -49,3 +49,18 @@ Checkpoint tag **phase-2** on main. [Demo instructions](README.md#phase-2-demo-w
 The production build and six tests passed. Browser checks covered invalid email, login failure and success, reset and resend, weak password, registration, Edit, OTP failure, timed resend and verification. Verified six 56px boxes on desktop and a single row at 390px. At 1440px the registration, login and OTP cards measured 454, 458 and 386px tall. The entry card measured 609.6px at 1.25 device scale because 1px borders snapped to 0.8px. No pixel equality claim.
 
 Assumptions include a single demo login, Indian mobile numbers, fixed verification code and an interim completion screen. Email, SMS, OAuth and account storage remain outside this phase. Connect onboarding in Phase 3.
+
+## Phase 3 · Profile and preview
+
+Checkpoint tag **phase-3** on main.
+
+| Commit | Change |
+| --- | --- |
+| 3d11df9 | Username rules and crop geometry, keyboard and pointer controls, tests |
+| 1f8c1d6 | Profile form, image handling and suggestions |
+| 0166d3c | Connect authentication to profile and personalized preview |
+| 0ab6584 | Mobile feed, zoom control and theme retention |
+
+Production build and eight tests passed. Browser checks covered taken usernames, missing photos, unsupported files, unreadable PNG retry, crop save, theme switching, profile editing and reset. At 1440px the profile was 440px wide and the preview was 800px wide. At 390px the sample feed uses a single scrollable column. This is an inferred responsive layout. Full pixel equivalence remains unverified.
+
+The Figma example uses aanya for both success and conflict. The demo treats it as taken. The sample cover comes from the supplied website frame. Profile and theme data stay in memory. Both website actions stop at a confirmation until dashboard integration.
