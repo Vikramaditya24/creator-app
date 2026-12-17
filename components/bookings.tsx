@@ -1,6 +1,8 @@
 "use client";
 import { schedule, type Fan, type Decision } from "./requests";
 import { RequestDialog } from "./request-dialog";
+import { Availability, type AvailabilityHandle } from "./availability";
+import { initialSettings } from "./availability-model";
 
 
 import { useState, useEffect, useRef } from "react";
@@ -148,9 +150,9 @@ function Schedule({notify}:{notify:Notify}) {
   </section>;
 }
 
-function Dashboard({notify}:{notify:Notify}) {
+function Dashboard({notify,manage}:{notify:Notify;manage:()=>void}) {
   return <>
-    <button className="action manage" onClick={()=>notify("Availability & pricing")}><img src="/bookings/nav1.png" alt=""/> Manage availability &amp; Pricing</button>
+    <button className="action manage" onClick={manage}><img src="/bookings/nav1.png" alt=""/> Manage availability &amp; Pricing</button>
     <p>Manage 1:1 call requests from fans and brands, and your upcoming calls.</p>
     <div className="stats">
       {["live streams","video calls","audio calls","bookings"].map(label=><article key={label}>
@@ -177,17 +179,25 @@ function Dashboard({notify}:{notify:Notify}) {
 
 export function Bookings(props:Props) {
   const [intro,setIntro]=useState(props.intro);
+  const [availability,setAvailability]=useState(false);
+  const [settings,setSettings]=useState(initialSettings);
+  const availabilityController=useRef<AvailabilityHandle>(null);
   const [open,setOpen]=useState(false);
   const [notice,notify]=useState("");
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})},[intro]);
-  function go(){setIntro(false);setOpen(false);notify("")}
+  function navigate(action:()=>void){if(availability)availabilityController.current?.leave(action);else action()}
+  function go(){navigate(()=>{setIntro(false);setAvailability(false);setOpen(false);notify("");window.scrollTo(0,0)})}
+  function manage(){setAvailability(true);setIntro(false);setOpen(false);notify("");window.scrollTo(0,0)}
   return <div className="bookings">
     <button className="menu" aria-expanded={open} onClick={()=>setOpen(!open)}>☰　Creators.app</button>
-    <Sidebar {...props} open={open} go={go} notify={action=>{setOpen(false);notify(action)}}/>
+    <Sidebar {...props} back={props.back?()=>navigate(props.back!):availability?()=>navigate(()=>location.assign("/")):undefined} edit={props.edit?()=>navigate(props.edit!):undefined} exit={props.exit?()=>navigate(props.exit!):availability?()=>navigate(()=>location.assign("/")):undefined} open={open} go={go} notify={action=>{setOpen(false);notify(action)}}/>
     <div className={intro?"desk intro":"desk"}>
-      <h1 ref={heading} tabIndex={-1}>Bookings</h1>
-      {intro?<Welcome start={go}/>:<Dashboard notify={notify}/>}
+      <div hidden={availability}>
+        <h1 ref={heading} tabIndex={-1}>Bookings</h1>
+        {intro?<Welcome start={manage}/>:<Dashboard notify={notify} manage={manage}/>}
+      </div>
+      {availability&&<Availability saved={settings} update={setSettings} back={()=>{setAvailability(false);window.scrollTo(0,0)}} username={props.profile?.username??"aisha"} controller={availabilityController}/>}
     </div>
     {notice && <div className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-xl shadow-xl p-4 dark text-sm w-max max-w-[95vw]" role="status">{notice} is unavailable in this preview. <button aria-label="Dismiss" onClick={()=>notify("")}>✕</button></div>}
   </div>;
