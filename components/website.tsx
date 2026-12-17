@@ -1,3 +1,4 @@
+import { Bookings } from "./bookings";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Profile } from "./profile";
 import "./website.css";
@@ -58,14 +59,10 @@ export function Website({data,edit,exit,theme,update}:{
   update:(theme:{accent:string;font:string})=>void;
 }) {
   const {accent,font} = theme;
-  const [skip, setSkip] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [destination, finish] = useState<boolean | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(()=>{title.current?.focus({preventScroll:true}); window.scrollTo(0,0);},[]);
-  function finish(skipped:boolean) {
-    setSkip(skipped);
-    dialog.current?.showModal();
-  }
+  useEffect(()=>{title.current?.focus({preventScroll:true}); window.scrollTo(0,0);},[destination]);
+  if(destination !== null) return <Bookings intro={!destination} profile={data} back={()=>finish(null)} edit={edit} exit={exit}/>;
   return <section className="website" style={{"--accent":accent} as CSSProperties}>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&display=swap"/>
     <h1 tabIndex={-1} ref={title}>Here’s your website</h1>
@@ -100,14 +97,5 @@ export function Website({data,edit,exit,theme,update}:{
       <button onClick={()=>finish(false)}>Complete Building the Website</button>
       <button onClick={()=>finish(true)}>Skip to Dashboard</button>
     </div>
-    <dialog ref={dialog} className="crop" aria-labelledby="finish">
-      <h2 id="finish">{skip?"Website setup skipped":"Website preview complete"}</h2>
-      <p>This demo stays in your browser. Nothing has been published. The dashboard isn’t connected yet.</p>
-      <div className="grid gap-3">
-        <button className="primary" onClick={()=>dialog.current?.close()}>Back to preview</button>
-        <button onClick={edit}>Edit profile</button>
-        <button onClick={exit}>Start over</button>
-      </div>
-    </dialog>
   </section>;
 }
