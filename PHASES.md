@@ -64,3 +64,9 @@ Checkpoint tag **phase-3** on main.
 Production build and eight tests passed. Browser checks covered taken usernames, missing photos, unsupported files, unreadable PNG retry, crop save, theme switching, profile editing and reset. At 1440px the profile was 440px wide and the preview was 800px wide. At 390px the sample feed uses a single scrollable column. This is an inferred responsive layout. Full pixel equivalence remains unverified.
 
 The Figma example uses aanya for both success and conflict. The demo treats it as taken. The sample cover comes from the supplied website frame. Profile and theme data stay in memory. Both website actions stop at a confirmation until dashboard integration.
+
+## Phase 4a — Bookings welcome and dashboard
+
+3d9c2fb connects Complete to C0 (3:6382) and Skip to C1 (3:3860). Review /bookings?intro=1 and /bookings directly. Setup currently opens the dashboard demo. Request actions, availability, call controls and unrelated navigation have preview feedback only. No booking is changed. The third upcoming row uses sample data below the frame cutoff.
+
+Compared Edge renders with 1440 × 1024 Figma exports and checked both layouts at 390px. Mobile stacking and menu behavior are inferred. Exact pixel parity and end-to-end interactions remain unverified. Production build and eight existing regression tests passed before final spacing and icon adjustments.
