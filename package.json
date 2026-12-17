@@ -4,7 +4,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tools/build.test.mjs",
+    "compare": "node tools/compare.mjs"
   },
   "dependencies": {
     "next": "16.3.8",
