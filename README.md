@@ -59,3 +59,19 @@ Run the validation tests with `node --test tools/auth.test.mjs`. Run `npm run bu
 5. Complete or skip opens a local confirmation with options to edit, return or start over. Settings survive edits but not refresh. The editor never publishes or uploads your photo. Alternative fonts load from Google Fonts with a system fallback.
 
 Run the crop and handle checks with `node --test tools/profile.test.mjs`.
+
+## Phase 4 walkthrough
+
+- /bookings?intro=1 opens the onboarding introduction. /bookings opens the populated dashboard.
+- Accept, decline or undo a request. Manage availability & Pricing opens the editor. Save and discard resolve draft changes.
+- The sample call clock begins 2h 15m before Kabir's call and advances in real time. For quick review, use the links below.
+
+| Preview | URL |
+| --- | --- |
+| Waiting (join disabled) | http://localhost:3000/bookings |
+| Join window open (8 minutes early) | http://localhost:3000/bookings?call=soon |
+| Ten-minute notification | http://localhost:3000/bookings?call=reminder |
+| Notification while editing availability | http://localhost:3000/bookings?call=transition (open Manage availability within 15 seconds) |
+| Call started | http://localhost:3000/bookings?call=started |
+
+Open a scheduled call's menu to view details or confirm cancellation. Cancel all upcoming calls is also available. The next-call card and list reflect changes immediately. Use Remind me in 5 min to snooze; a started-call notification replaces the upcoming reminder even if it was dismissed. Join opens a simulated lobby without microphone or camera access. No real booking, notification, cancellation, refund, call or payment is sent. All data is local to the mounted demo; reload resets it.
