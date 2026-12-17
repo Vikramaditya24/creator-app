@@ -1,6 +1,7 @@
 "use client";
 
 import "./auth.css";
+import { Onboarding } from "./onboarding";
 import Image from "next/image";
 import { emailPath, phoneNumber } from "./auth";
 import { EmailForm, CodeForm, Warning, type EmailStep } from "./auth-steps";
@@ -57,20 +58,16 @@ export function SignInCard() {
     }
   }
 
+  if (step === "done") return <Onboarding exit={() => {
+    setValues({ tel: "", email: "" });
+    setMobile(false);
+    back();
+  }} />;
+
   if (step !== "contact") {
     const actions = { back, done: () => setStep("done") };
     return <section className="auth-card secondary" ref={card} tabIndex={-1} aria-labelledby="welcome">
-      {step === "done" ? (
-        <div className="flow">
-          <h1 id="welcome" className="text-lg font-medium">Demo complete</h1>
-          <p className="font-normal text-muted">No account was created or signed in. Your details were not saved.</p>
-          <button className="primary" onClick={() => {
-            setValues({ tel: "", email: "" });
-            setMobile(false);
-            back();
-          }}>Start over</button>
-        </div>
-      ) : step === "code" ? (
+      {step === "code" ? (
         <CodeForm phone={phoneNumber(values.tel)!} {...actions} />
       ) : (
         <EmailForm key={step} step={step} email={values.email.trim()} go={setStep} {...actions} />
