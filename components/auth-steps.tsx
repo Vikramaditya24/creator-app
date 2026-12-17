@@ -20,7 +20,7 @@ function Back({ onClick }: { onClick: () => void }) {
 function Heading({ title, children }: { title: string; children: React.ReactNode }) {
   return <header>
     <h1 id="welcome" className="text-lg font-medium">{title}</h1>
-    <p className="mt-2 font-normal text-muted">{children}</p>
+    <p className="mt-1 font-normal text-muted">{children}</p>
   </header>;
 }
 
