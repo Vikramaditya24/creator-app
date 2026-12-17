@@ -1,4 +1,7 @@
 "use client";
+import { schedule, type Fan, type Decision } from "./requests";
+import { RequestDialog } from "./request-dialog";
+
 
 import { useState, useEffect, useRef } from "react";
 import type { Profile } from "./profile";
@@ -71,28 +74,40 @@ function Welcome({start}:{start:()=>void}) {
   </>;
 }
 
-const requests = [
-  {name:"Priya Sharma",bio:"@priya.wellness · First-time booking",price:"1,500",hours:22,date:"Thu, Oct 8 · 4:00 – 4:30 PM",kind:"Video · 30 min",conflict:true},
-  {name:"Rohan Mehta",bio:"@rohan.lifts · Booked 2 calls before",price:"800",hours:40,date:"Fri, Oct 9 · 11:00 – 11:15 AM",kind:"Voice · 15 min",conflict:false}
-];
-const upcoming = [
-  ["TODAY","5","Kabir Singh","4:00 – 4:30 PM · Video · 30 min · ₹1,500"],
-  ["WED","7","Ananya Rao","6:00 – 6:15 PM · Voice · 15 min · ₹800"],
-  ["SAT","10","Meera Iyer","2:00 – 2:30 PM · Video · 30 min · ₹1,500"]
-];
 function Avatar({name}:{name:string}) {
   return name==="Meera Iyer"?<span className="size-6 text-center rounded-full bg-purple-100">M</span>:
     <img className="size-6" alt="" src={"/bookings/"+name.split(" ")[0].toLowerCase()+".png"}/>;
 }
 
 function Schedule({notify}:{notify:Notify}) {
+  const [decisions,setDecisions]=useState<Partial<Record<string,Decision>>>({});
+  const [panel,setPanel]=useState<{fan:Fan; mode:"details"|"decline"}>();
+  const [last,setLast]=useState<Fan>();
+  const {pending,upcoming}=schedule(decisions);
+  useEffect(()=>{
+    if(!last) return;
+    const timer=setTimeout(()=>setLast(undefined),8000);
+    return ()=>clearTimeout(timer);
+  },[last]);
+
+  function show(fan:Fan,mode:"details"|"decline"){
+    notify("");
+    setPanel({fan,mode});
+  }
+  function decide(fan:Fan,decision:Decision){
+    notify("");
+    setDecisions(old=>({...old,[fan.name]:decision}));
+    setPanel(undefined);
+    setLast(fan);
+  }
   return <section className="min-w-0">
     <button className="block ml-auto mb-[22px] font-medium" onClick={()=>notify("Past calls")}>Past calls 〉</button>
     <div className="flex flex-wrap items-center justify-between gap-1">
-      <h2>Needs your response <span className="pill">2</span></h2>
+      <h2>Needs your response <span className="pill">{pending.length}</span></h2>
       <span className="text-xs text-[#898999]">Unanswered requests expire after 48h, or 2h before the call</span>
     </div>
-    {requests.map(r=><article className="request" key={r.name}>
+    {!pending.length && <p className="my-5">No pending requests</p>}
+    {pending.map(r=><article className="request" key={r.name}>
       <div className="flex flex-wrap justify-between gap-1">
         <div className="flex gap-2"><Avatar name={r.name}/><div>
           <b>{r.name}</b> <span className="ml-3 text-[11px] font-medium">{r.conflict?"▫":"☏"}　{r.kind}</span>
@@ -102,13 +117,14 @@ function Schedule({notify}:{notify:Notify}) {
       </div>
       <div className="mt-3 font-medium flex items-center gap-1"><img src="/bookings/nav1.png" alt=""/>{r.date}</div>
       {r.conflict && <div className="pill mt-2">◷　1 other request for this time · the first one you accept gets the slot</div>}
+      {decisions["Priya Sharma"]?.status==="declined" && <p className="mt-2">“{r.message}”</p>}
       <footer className="flex items-center gap-2.5 mt-3.5">
-        <button className="mr-auto font-medium" onClick={()=>notify("Request details")}>View details 〉</button>
-        <button className="action" onClick={()=>notify("Decline")}>Decline</button>
-        <button className="action dark" onClick={()=>notify("Accept")}>Accept</button>
+        <button className="mr-auto font-medium" onClick={()=>show(r,"details")}>View details 〉</button>
+        <button className="action" onClick={()=>show(r,"decline")}>Decline</button>
+        <button className="action dark" onClick={()=>decide(r,{status:"accepted"})}>Accept</button>
       </footer>
     </article>)}
-    <h2 className="mt-6">Upcoming <span className="pill">3</span></h2>
+    <h2 className="mt-6">Upcoming <span className="pill">{upcoming.length}</span></h2>
     <div className="mt-3 border border-stroke rounded-[14px]">
       {upcoming.map(([day,date,name,info],i)=><article className="scheduled" key={name}>
         <div className={i?"day":"day dark"}>{day}<b>{date}</b></div>
@@ -117,6 +133,18 @@ function Schedule({notify}:{notify:Notify}) {
         <button className="w-9" aria-label={"More options for "+name} onClick={()=>notify("Call options")}>···</button>
       </article>)}
     </div>
+    {panel && <RequestDialog {...panel} close={()=>setPanel(undefined)}
+      decide={decision=>decide(panel.fan,decision)}/>}
+    {last && <div role="status" className="decision-toast">
+      <span>✓</span>
+      {decisions[last.name]?.status==="declined"
+        ? "Request declined · "+last.name.split(" ")[0]+" is refunded ₹"+last.price
+        : "Request accepted · "+last.name+" added to upcoming calls"}
+      <button className="font-semibold underline" onClick={()=>{
+        setDecisions(old=>({...old,[last.name]:undefined}));
+        setLast(undefined);
+      }}>Undo</button>
+    </div>}
   </section>;
 }
 
