@@ -3,7 +3,7 @@ import { days, sameHours, copyHours, validInterval, sortedHours, intervalLabel, 
 import "./availability.css";
 
 export type AvailabilityHandle = { leave:(action:()=>void)=>void };
-type Props={saved:AvailabilitySettings; update:(settings:AvailabilitySettings)=>void; back:()=>void; username:string; controller:Ref<AvailabilityHandle>};
+type Props={saved:AvailabilitySettings; update:(settings:AvailabilitySettings)=>Promise<boolean>; back:()=>void; username:string; controller:Ref<AvailabilityHandle>};
 
 function Modal({title,close,children,className=""}:{title:string;close:()=>void;children:ReactNode;className?:string}){
   const ref=useRef<HTMLDialogElement>(null);
@@ -100,9 +100,9 @@ export function Availability({saved,update,back,username,controller}:Props){
   function save(after?:()=>void){
     if(saving)return;
     if(editor){setError("Confirm or cancel the open hours editor before saving.");setGuard(undefined);return}
-    if(draft.videoPrice<0||draft.voicePrice<0||!Number.isFinite(draft.videoPrice)||!Number.isFinite(draft.voicePrice)){setError("Enter a valid price.");setGuard(undefined);return}
+    if(draft.videoPrice<0||draft.voicePrice<0||draft.videoPrice>1000000||draft.voicePrice>1000000||!Number.isFinite(draft.videoPrice)||!Number.isFinite(draft.voicePrice)){setError("Enter a valid price.");setGuard(undefined);return}
     setGuard(undefined);setSaving(true);setError("");
-    timer.current=setTimeout(()=>{update(draft);setSaving(false);showToast("Availability saved · Your booked calls stay as they are");after?.()},450);
+    timer.current=setTimeout(async()=>{const saved=await update(draft);setSaving(false);if(!saved){setError("Unable to save. Please try again.");return}showToast("Availability saved · Your booked calls stay as they are");after?.()},450);
   }
   function updateDay(i:number,day:AvailabilitySettings["week"][number]){change({week:draft.week.map((d,j)=>i===j?day:d)})}
   function edit(i:number,index:number){

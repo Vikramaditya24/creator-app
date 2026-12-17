@@ -1,5 +1,6 @@
+import { useWorkspace } from "./workspace-provider";
 import { Bookings } from "./bookings";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Profile } from "./profile";
 import "./website.css";
 
@@ -59,7 +60,9 @@ export function Website({data,edit,exit,theme,update}:{
   update:(theme:{accent:string;font:string})=>void;
 }) {
   const {accent,font} = theme;
-  const [destination, finish] = useState<boolean | null>(null);
+  const {workspace,change}=useWorkspace();
+  const destination=workspace.stage==="intro"?false:workspace.stage==="dashboard"?true:null;
+  function finish(value:boolean|null){void change({stage:value===null?"preview":value?"dashboard":"intro"})}
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(()=>{title.current?.focus({preventScroll:true}); window.scrollTo(0,0);},[destination]);
   if(destination !== null) return <Bookings intro={!destination} profile={data} back={()=>finish(null)} edit={edit} exit={exit}/>;

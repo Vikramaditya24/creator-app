@@ -2,7 +2,8 @@
 import { schedule, type Fan, type Decision } from "./requests";
 import { RequestDialog } from "./request-dialog";
 import { Availability, type AvailabilityHandle } from "./availability";
-import { initialSettings } from "./availability-model";
+import { useWorkspace } from "./workspace-provider";
+import type { AvailabilitySettings } from "./availability-model";
 import { activeCalls, callPhase, minute, notificationKey, previewTime, shouldRemind, type Call } from "./call-model";
 import { CallStatus, NextCall, CallMenu, CallDialog, CallReminder, type CallPanel } from "./call-controls";
 
@@ -179,14 +180,24 @@ function Dashboard({manage,...props}:Parameters<typeof Schedule>[0]&{manage:()=>
 }
 
 export function Bookings(props:Props) {
+  const {workspace,change,reset}=useWorkspace();
   const [intro,setIntro]=useState(props.intro);
   const [availability,setAvailability]=useState(false);
-  const [settings,setSettings]=useState(initialSettings);
+  const {settings,decisions,cancelled}=workspace;
+  const saveSettings=(settings:AvailabilitySettings)=>change({settings},true);
+  function setDecisions(value:React.SetStateAction<Partial<Record<string,Decision>>>){
+    void change(current=>{
+      const decisions=typeof value==="function"?value(current.decisions):value;
+      const names=schedule(decisions).upcoming.map(c=>c[2]);
+      return {decisions,cancelled:current.cancelled.filter(name=>names.includes(name))};
+    });
+  }
+  function setCancelled(value:(old:string[])=>string[]){
+    void change(current=>({cancelled:[...new Set(value(current.cancelled))]}));
+  }
   const availabilityController=useRef<AvailabilityHandle>(null);
   const [open,setOpen]=useState(false);
   const [notice,notify]=useState("");
-  const [decisions,setDecisions]=useState<Partial<Record<string,Decision>>>({});
-  const [cancelled,setCancelled]=useState<string[]>([]);
   const [now,setNow]=useState(()=>previewTime(props.callPreview));
   const [callPanel,setCallPanel]=useState<CallPanel>();
   const [dismissed,setDismissed]=useState<string[]>([]);
@@ -211,17 +222,17 @@ export function Bookings(props:Props) {
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})},[intro]);
   function navigate(action:()=>void){if(availability)availabilityController.current?.leave(action);else action()}
-  function go(){navigate(()=>{setIntro(false);setAvailability(false);setOpen(false);notify("");window.scrollTo(0,0)})}
-  function manage(){setAvailability(true);setIntro(false);setOpen(false);notify("");window.scrollTo(0,0)}
+  function go(){navigate(()=>{if(props.profile)void change({stage:"dashboard"});setIntro(false);setAvailability(false);setOpen(false);notify("");window.scrollTo(0,0)})}
+  function manage(){if(props.profile)void change({stage:"dashboard"});setAvailability(true);setIntro(false);setOpen(false);notify("");window.scrollTo(0,0)}
   return <div className="bookings">
     <button className="menu" aria-expanded={open} onClick={()=>setOpen(!open)}>☰　Creators.app</button>
-    <Sidebar {...props} back={props.back?()=>navigate(props.back!):availability?()=>navigate(()=>location.assign("/")):undefined} edit={props.edit?()=>navigate(props.edit!):undefined} exit={props.exit?()=>navigate(props.exit!):availability?()=>navigate(()=>location.assign("/")):undefined} open={open} go={go} notify={action=>{setOpen(false);notify(action)}}/>
+    <Sidebar {...props} back={props.back?()=>navigate(props.back!):availability?()=>navigate(()=>location.assign("/")):undefined} edit={props.edit?()=>navigate(props.edit!):undefined} exit={()=>navigate(props.exit??(async()=>{if(await reset())location.assign("/")}))} open={open} go={go} notify={action=>{setOpen(false);notify(action)}}/>
     <div className={intro?"desk intro":"desk"}>
       <div hidden={availability}>
         <h1 ref={heading} tabIndex={-1}>Bookings</h1>
         {intro?<Welcome start={manage}/>:<Dashboard notify={notify} manage={manage} decisions={decisions} setDecisions={setDecisions} upcoming={upcoming} now={now} showCall={setCallPanel} join={join} past={past}/>}
       </div>
-      {availability&&<Availability saved={settings} update={setSettings} back={()=>{setAvailability(false);window.scrollTo(0,0)}} username={props.profile?.username??"aisha"} controller={availabilityController}/>}
+      {availability&&<Availability saved={settings} update={saveSettings} back={()=>{setAvailability(false);window.scrollTo(0,0)}} username={props.profile?.username??"aisha"} controller={availabilityController}/>}
     </div>
     {reminderVisible&&<CallReminder call={next} phase={phase} now={now} dismiss={()=>setDismissed(old=>[...old,reminderKey])}
       snooze={()=>setSnoozeUntil(old=>({...old,[reminderKey]:now+5*minute}))} join={()=>join(next)}/>}

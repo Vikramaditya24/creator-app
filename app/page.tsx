@@ -1,3 +1,4 @@
+import { WorkspaceProvider } from "../components/workspace-provider";
 import { SignInCard } from "../components/sign-in-card";
 
 export default function Home() {
@@ -12,7 +13,7 @@ export default function Home() {
         </div>
         <div className="hero-media" />
       </div>
-      <SignInCard />
+      <WorkspaceProvider scope="creator"><SignInCard /></WorkspaceProvider>
     </main>
   );
 }

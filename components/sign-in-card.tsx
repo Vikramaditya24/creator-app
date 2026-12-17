@@ -2,6 +2,7 @@
 
 import "./auth.css";
 import { FormShell } from "./form-shell";
+import { useWorkspace } from "./workspace-provider";
 import { Onboarding } from "./onboarding";
 import Image from "next/image";
 import { emailPath, phoneNumber } from "./auth";
@@ -23,11 +24,12 @@ function ProviderButton({ provider, onClick }: {
 }
 
 export function SignInCard() {
+  const {workspace,change,reset}=useWorkspace();
   const [mobile, setMobile] = useState(false);
   const [values, setValues] = useState({ tel: "", email: "" });
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [step, setStep] = useState<"contact" | EmailStep | "code" | "done">("contact");
+  const [step, setStep] = useState<"contact" | EmailStep | "code">("contact");
   const card = useRef<HTMLElement>(null);
   const previous = useRef(step);
   useEffect(() => {
@@ -59,14 +61,15 @@ export function SignInCard() {
     }
   }
 
-  if (step === "done") return <Onboarding exit={() => {
+  if (workspace.stage !== "contact") return <Onboarding exit={async () => {
+    if(!await reset())return;
     setValues({ tel: "", email: "" });
     setMobile(false);
     back();
   }} />;
 
   if (step !== "contact") {
-    const actions = { back, done: () => setStep("done") };
+    const actions = { back, done: () => { void change({stage:"profile"},true) } };
     return <FormShell><section className="auth-card secondary" ref={card} tabIndex={-1} aria-labelledby="welcome">
       {step === "code" ? (
         <CodeForm phone={phoneNumber(values.tel)!} {...actions} />

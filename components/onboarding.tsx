@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { alternatives, usernameError, type Profile } from "./profile";
 import { CropDialog } from "./crop-dialog";
+import { useWorkspace } from "./workspace-provider";
 import { Website } from "./website";
 import "./onboarding.css";
 import { FormShell } from "./form-shell";
 
 export function Onboarding({exit}:{exit:()=>void}) {
-  const [data, setData] = useState<Profile>({first:"",last:"",username:"",photo:""});
-  const [theme, update] = useState({accent:"#5b32ff",font:"Geist"});
-  const [preview, setPreview] = useState(false);
+  const {workspace,change}=useWorkspace();
+  const [data, setData] = useState<Profile>(workspace.profile??{first:"",last:"",username:"",photo:""});
+  const theme=workspace.theme;
+  const preview=workspace.stage!=="profile";
   const [error, setError] = useState("");
   const [photoError, setPhotoError] = useState("");
   const [image, setImage] = useState<HTMLImageElement|null>();
@@ -52,15 +54,17 @@ export function Onboarding({exit}:{exit:()=>void}) {
     </label>;
   }
 
-  if(preview) return <Website data={data} theme={theme} update={update} edit={()=>setPreview(false)} exit={exit}/>;
+  if(preview&&workspace.profile) return <Website data={workspace.profile} theme={theme} update={theme=>{void change({theme})}} edit={()=>{void change({stage:"profile"})}} exit={exit}/>;
   return <FormShell><section className="onboarding" aria-labelledby="profile-title">
-    <form onSubmit={e=>{
+    <form onSubmit={async e=>{
       e.preventDefault();
       const problem = usernameError(username);
       if(problem) return setError(problem);
       if(!photo) return setPhotoError("A profile photo is required");
-      setData({...data,first:first.trim(),last:last.trim(),username:username.toLowerCase()});
-      setPreview(true);
+      const profile={...data,first:first.trim(),last:last.trim(),username:username.toLowerCase()};
+      setLoading(true);
+      if(await change({profile,stage:"preview"},true))setData(profile);
+      setLoading(false);
     }}>
       <h1 ref={heading} tabIndex={-1} id="profile-title">Complete your profile</h1>
       <p>This is how fans will see you.</p>
