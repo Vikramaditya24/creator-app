@@ -1,0 +1,19 @@
+# Phase history
+
+## Phase 0 · Design discovery · 17 December 2026
+
+Checkpoint tag **phase-0** on main. Local Git only.
+
+| Commit | Result |
+| --- | --- |
+| 89b1f32 | [Review workflow and scope](README.md) plus ignore rules |
+| 554f404 | [Creator and booking state map](docs/flows.md) with proposed interaction checks |
+| 94a81ae | [Desktop measurements, asset checklist and screenshot procedure](docs/visual-baseline.md) |
+
+Verified 19 distinct named booking IDs in the inventory and reconciled the sign-in card width and height against its child layers. No UI or backend was built. No prototype execution or screenshot comparison has been performed.
+
+### Handoff to Phase 1
+
+Start with the email sign-in frame at 1440 × 960. Resolve Figma aliases and obtain individual assets before visual review. The earlier npm experiment was outside this repository. Registry DNS failed and the offline cache lacked type metadata. Verify dependency installation before committing a lockfile.
+
+Keep the first review focused on one screen. Record the implementation commits, verification results and any remaining discrepancies here before tagging phase-1.
