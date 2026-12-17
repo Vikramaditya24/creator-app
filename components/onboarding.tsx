@@ -3,6 +3,7 @@ import { alternatives, usernameError, type Profile } from "./profile";
 import { CropDialog } from "./crop-dialog";
 import { Website } from "./website";
 import "./onboarding.css";
+import { FormShell } from "./form-shell";
 
 export function Onboarding({exit}:{exit:()=>void}) {
   const [data, setData] = useState<Profile>({first:"",last:"",username:"",photo:""});
@@ -52,7 +53,7 @@ export function Onboarding({exit}:{exit:()=>void}) {
   }
 
   if(preview) return <Website data={data} theme={theme} update={update} edit={()=>setPreview(false)} exit={exit}/>;
-  return <section className="onboarding" aria-labelledby="profile-title">
+  return <FormShell><section className="onboarding" aria-labelledby="profile-title">
     <form onSubmit={e=>{
       e.preventDefault();
       const problem = usernameError(username);
@@ -94,5 +95,5 @@ export function Onboarding({exit}:{exit:()=>void}) {
     {image!==undefined && <CropDialog image={image} cancel={()=>setImage(undefined)}
       retry={()=>{setImage(undefined);file.current?.click();}}
       save={src=>{setData({...data,photo:src});setImage(undefined);setPhotoError("");}}/>}
-  </section>;
+  </section></FormShell>;
 }

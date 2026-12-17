@@ -1,6 +1,7 @@
 "use client";
 
 import "./auth.css";
+import { FormShell } from "./form-shell";
 import { Onboarding } from "./onboarding";
 import Image from "next/image";
 import { emailPath, phoneNumber } from "./auth";
@@ -66,17 +67,17 @@ export function SignInCard() {
 
   if (step !== "contact") {
     const actions = { back, done: () => setStep("done") };
-    return <section className="auth-card secondary" ref={card} tabIndex={-1} aria-labelledby="welcome">
+    return <FormShell><section className="auth-card secondary" ref={card} tabIndex={-1} aria-labelledby="welcome">
       {step === "code" ? (
         <CodeForm phone={phoneNumber(values.tel)!} {...actions} />
       ) : (
         <EmailForm key={step} step={step} email={values.email.trim()} go={setStep} {...actions} />
       )}
-    </section>;
+    </section></FormShell>;
   }
 
   return (
-    <section ref={card} tabIndex={-1} className="auth-card" aria-labelledby="welcome">
+    <FormShell><section ref={card} tabIndex={-1} className="auth-card" aria-labelledby="welcome">
       <form noValidate onSubmit={submit} className="flex flex-col gap-6">
         <Image className="mx-auto h-[72px]" src="/brand.png" width={72} height={73} alt="" unoptimized />
         <header className="text-center">
@@ -126,6 +127,6 @@ export function SignInCard() {
       <p role="status" className="text-center text-sm font-normal empty:hidden px-4 pb-6">
         {message}
       </p>
-    </section>
+    </section></FormShell>
   );
 }
