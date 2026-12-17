@@ -3,13 +3,15 @@ import { schedule, type Fan, type Decision } from "./requests";
 import { RequestDialog } from "./request-dialog";
 import { Availability, type AvailabilityHandle } from "./availability";
 import { initialSettings } from "./availability-model";
+import { activeCalls, callPhase, minute, notificationKey, previewTime, shouldRemind, type Call } from "./call-model";
+import { CallStatus, NextCall, CallMenu, CallDialog, CallReminder, type CallPanel } from "./call-controls";
 
 
 import { useState, useEffect, useRef } from "react";
 import type { Profile } from "./profile";
 import "./bookings.css";
 
-type Props = {intro:boolean; profile?:Profile; back?:()=>void; edit?:()=>void; exit?:()=>void};
+type Props = {intro:boolean; callPreview?:string; profile?:Profile; back?:()=>void; edit?:()=>void; exit?:()=>void};
 type Notify = (action:string)=>void;
 const groups = [
   ["Overview","Home","Bookings","Messages","Analytics"],
@@ -81,11 +83,10 @@ function Avatar({name}:{name:string}) {
     <img className="size-6" alt="" src={"/bookings/"+name.split(" ")[0].toLowerCase()+".png"}/>;
 }
 
-function Schedule({notify}:{notify:Notify}) {
-  const [decisions,setDecisions]=useState<Partial<Record<string,Decision>>>({});
+function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past}:{notify:Notify;decisions:Partial<Record<string,Decision>>;setDecisions:React.Dispatch<React.SetStateAction<Partial<Record<string,Decision>>>>;upcoming:Call[];now:number;showCall:(panel:CallPanel)=>void;join:(call:Call)=>void;past:Call[]}) {
   const [panel,setPanel]=useState<{fan:Fan; mode:"details"|"decline"}>();
   const [last,setLast]=useState<Fan>();
-  const {pending,upcoming}=schedule(decisions);
+  const {pending}=schedule(decisions);
   useEffect(()=>{
     if(!last) return;
     const timer=setTimeout(()=>setLast(undefined),8000);
@@ -103,7 +104,7 @@ function Schedule({notify}:{notify:Notify}) {
     setLast(fan);
   }
   return <section className="min-w-0">
-    <button className="block ml-auto mb-[22px] font-medium" onClick={()=>notify("Past calls")}>Past calls 〉</button>
+    <button className="block ml-auto mb-[22px] font-medium" onClick={()=>showCall({kind:"past",calls:past})}>Past calls 〉</button>
     <div className="flex flex-wrap items-center justify-between gap-1">
       <h2>Needs your response <span className="pill">{pending.length}</span></h2>
       <span className="text-xs text-[#898999]">Unanswered requests expire after 48h, or 2h before the call</span>
@@ -128,13 +129,19 @@ function Schedule({notify}:{notify:Notify}) {
     </article>)}
     <h2 className="mt-6">Upcoming <span className="pill">{upcoming.length}</span></h2>
     <div className="mt-3 border border-stroke rounded-[14px]">
-      {upcoming.map(([day,date,name,info],i)=><article className="scheduled" key={name}>
-        <div className={i?"day":"day dark"}>{day}<b>{date}</b></div>
-        <Avatar name={name}/><div className="mr-auto"><b>{name}</b><p>{info}</p></div>
-        {i?<button className="action" onClick={()=>notify("Call details")}>Details</button>:<span className="text-xs font-medium">◷　Starts in 2h 15m</span>}
-        <button className="w-9" aria-label={"More options for "+name} onClick={()=>notify("Call options")}>···</button>
-      </article>)}
+      {!upcoming.length&&<p className="p-5 text-sm text-gray-500">No upcoming calls</p>}
+      {upcoming.map((call,i)=>{
+        const [day,date,name,info]=call;
+        const phase=callPhase(call,now);
+        return <article className="scheduled" key={name}>
+          <div className={day==="TODAY"?"day dark":"day"}>{day}<b>{date}</b></div>
+          <Avatar name={name}/><div className="mr-auto"><b>{name}</b><p>{info}</p></div>
+          {i===0||phase!=="waiting"?<CallStatus call={call} now={now} join={()=>join(call)}/>:<button className="action" onClick={()=>showCall({kind:"details",call})}>Details</button>}
+          <CallMenu name={name} details={()=>showCall({kind:"details",call})} cancel={()=>showCall({kind:"cancel",call})}/>
+        </article>
+      })}
     </div>
+    {upcoming.length>0&&<div className="flex justify-center mt-8"><button className="action danger" onClick={()=>showCall({kind:"all",calls:upcoming})}>Cancel all upcoming calls</button></div>}
     {panel && <RequestDialog {...panel} close={()=>setPanel(undefined)}
       decide={decision=>decide(panel.fan,decision)}/>}
     {last && <div role="status" className="decision-toast">
@@ -150,7 +157,8 @@ function Schedule({notify}:{notify:Notify}) {
   </section>;
 }
 
-function Dashboard({notify,manage}:{notify:Notify;manage:()=>void}) {
+function Dashboard({manage,...props}:Parameters<typeof Schedule>[0]&{manage:()=>void}) {
+  const {notify,upcoming,now,join}=props;
   return <>
     <button className="action manage" onClick={manage}><img src="/bookings/nav1.png" alt=""/> Manage availability &amp; Pricing</button>
     <p>Manage 1:1 call requests from fans and brands, and your upcoming calls.</p>
@@ -161,16 +169,9 @@ function Dashboard({notify,manage}:{notify:Notify;manage:()=>void}) {
       </article>)}
     </div>
     <div className="agenda">
-      <Schedule notify={notify}/>
+      <Schedule {...props}/>
       <aside>
-        <article className="dark rounded-[14px] p-5 text-xs text-[#cbcbd3]">
-          <div className="flex items-center justify-between"><span className="pill">Next call</span>in 2h 15m</div>
-          <div className="flex items-center my-3.5 gap-3"><span className="monogram">K</span>
-            <div><b className="text-white text-[15px]">Kabir Singh</b><p className="mt-1">Today · 4:00 PM · Video · 30 min</p></div>
-          </div>
-          <button disabled className="w-full bg-white/10 rounded-[10px] h-[33px] text-[13px] font-semibold">Opens at 3:50 PM</button>
-          <p className="mt-3.5 text-[11px] text-[#9292a1]">You can join 10 minutes before the call.</p>
-        </article>
+        <NextCall call={upcoming[0]} now={now} join={()=>join(upcoming[0])}/>
         <button className="mt-4 flex items-center text-left text-[13px] leading-[17px] font-medium w-full border border-stroke rounded-xl px-4 py-3 gap-3" onClick={()=>notify("AI agent summaries")}>✧ <span>Your AI agent spoke with 2 brands — Zomato and Lenskart</span><b className="shrink-0">View all 〉</b></button>
       </aside>
     </div>
@@ -184,6 +185,29 @@ export function Bookings(props:Props) {
   const availabilityController=useRef<AvailabilityHandle>(null);
   const [open,setOpen]=useState(false);
   const [notice,notify]=useState("");
+  const [decisions,setDecisions]=useState<Partial<Record<string,Decision>>>({});
+  const [cancelled,setCancelled]=useState<string[]>([]);
+  const [now,setNow]=useState(()=>previewTime(props.callPreview));
+  const [callPanel,setCallPanel]=useState<CallPanel>();
+  const [dismissed,setDismissed]=useState<string[]>([]);
+  const [snoozeUntil,setSnoozeUntil]=useState<Record<string,number>>({});
+  useEffect(()=>{
+    const origin=Date.now();
+    const timer=setInterval(()=>setNow(previewTime(props.callPreview)+Date.now()-origin),1000);
+    return ()=>clearInterval(timer);
+  },[props.callPreview]);
+  const allCalls=schedule(decisions).upcoming;
+  const upcoming=activeCalls(allCalls,cancelled,now);
+  const past=allCalls.filter(c=>cancelled.includes(c[2])||callPhase(c,now)==="ended");
+  const next=upcoming[0];
+  const phase=next?callPhase(next,now):"ended";
+  const reminderKey=next?notificationKey(next,phase):"";
+  const reminderVisible=next&&!intro&&!callPanel&&shouldRemind(phase,dismissed.includes(reminderKey),snoozeUntil[reminderKey]??-Infinity,now);
+  function join(call:Call){
+    if(!call||cancelled.includes(call[2])||!["soon","live"].includes(callPhase(call,now)))return;
+    setDismissed(old=>[...old,notificationKey(call,callPhase(call,now))]);
+    setCallPanel({kind:"join",call});
+  }
   const heading=useRef<HTMLHeadingElement>(null);
   useEffect(()=>{window.scrollTo(0,0);heading.current?.focus({preventScroll:true})},[intro]);
   function navigate(action:()=>void){if(availability)availabilityController.current?.leave(action);else action()}
@@ -195,10 +219,14 @@ export function Bookings(props:Props) {
     <div className={intro?"desk intro":"desk"}>
       <div hidden={availability}>
         <h1 ref={heading} tabIndex={-1}>Bookings</h1>
-        {intro?<Welcome start={manage}/>:<Dashboard notify={notify} manage={manage}/>}
+        {intro?<Welcome start={manage}/>:<Dashboard notify={notify} manage={manage} decisions={decisions} setDecisions={setDecisions} upcoming={upcoming} now={now} showCall={setCallPanel} join={join} past={past}/>}
       </div>
       {availability&&<Availability saved={settings} update={setSettings} back={()=>{setAvailability(false);window.scrollTo(0,0)}} username={props.profile?.username??"aisha"} controller={availabilityController}/>}
     </div>
+    {reminderVisible&&<CallReminder call={next} phase={phase} now={now} dismiss={()=>setDismissed(old=>[...old,reminderKey])}
+      snooze={()=>setSnoozeUntil(old=>({...old,[reminderKey]:now+5*minute}))} join={()=>join(next)}/>}
+    {callPanel&&<CallDialog panel={callPanel} now={now} close={()=>setCallPanel(undefined)} join={join}
+      confirm={names=>{setCancelled(old=>[...old,...names]);setCallPanel(undefined)}}/>}
     {notice && <div className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-xl shadow-xl p-4 dark text-sm w-max max-w-[95vw]" role="status">{notice} is unavailable in this preview. <button aria-label="Dismiss" onClick={()=>notify("")}>✕</button></div>}
   </div>;
 }

@@ -1,0 +1,30 @@
+.bookings .danger{background:#dc4548;color:white;border-color:transparent}
+.call-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.call-countdown{font-size:11px;font-weight:500;white-space:nowrap}
+.call-chip{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.call-chip.soon{background:#e6f7ed;color:#138052}
+.call-chip.live{background:#fdebec;color:#dc4548}
+.call-join{width:100%;border-radius:10px;height:33px;font-size:13px;font-weight:600}
+.call-join.waiting{background:#ffffff18;color:#cbcbd3}
+.call-join.soon{background:white;color:#18171d}
+.call-join.live{background:#dc4548;color:white}
+.call-menu{position:relative;flex:none}
+.call-menu>button{font-size:10px;letter-spacing:2px}
+.call-popover{position:absolute;right:0;top:100%;z-index:5;min-width:160px;padding:5px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #18171d20}
+.call-popover button{display:block;text-align:left;width:100%;padding:9px;border-radius:6px}
+.call-popover button:hover{background:var(--soft)}
+.call-reminder{position:fixed;top:24px;right:24px;z-index:10;padding:16px;width:360px;max-width:calc(100vw - 24px);background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 26px #18171d25;color:#18171d}
+.call-reminder small{display:block;font-size:10px;letter-spacing:.5px;font-weight:600;color:#656571}
+.call-reminder .live-label{color:#dc4548}
+.call-reminder h3{font-size:14px;line-height:19px;margin:3px 0}
+.call-reminder p{font-size:12px;color:#747480}
+.call-reminder .action{padding:7px 6px;font-size:12px}
+.call-initial{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--soft);flex:none}
+.call-close{position:absolute;top:12px;right:14px;font-size:22px;color:#85858e;line-height:1}
+.call-dialog{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);width:430px;border:1px solid var(--line);border-radius:16px;color:#18171d;background:white;box-shadow:0 16px 40px #0002}
+.call-dialog::backdrop{background:#18171d66}
+.call-dialog-body{position:relative;padding:24px}
+.call-dialog h3{font-size:19px;padding-right:18px}
+.call-preview{display:grid;justify-items:center;gap:8px;background:var(--soft);margin-top:20px;padding:24px;border-radius:12px;text-align:center}
+.call-preview small{color:#5f6071}
+@media(max-width:600px){.call-reminder{right:12px;top:60px}.call-status{gap:6px}.call-dialog-body{padding:18px}}
