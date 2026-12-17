@@ -35,3 +35,17 @@ For a production review run `npm run build`, `npm test`, then `npm start -- -H 1
 Export [3a ACC-001](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=1-1527) as a 1x PNG. Keep it outside Git. With the production server running, use a second terminal to run `npm run compare -- "path/to/reference.png"`. Open http://127.0.0.1:3101 at 100% zoom. The frame is fixed at 1440 × 960. Matching pixels appear black. Scroll below the frame to toggle the difference layer. Check the direct app separately at 390px and 768px for clipping and keyboard focus.
 
 The desktop artwork includes four small raster assets extracted from the supplied frame. The backdrop is reconstructed in CSS. The local font uses the Geist file bundled with the pinned Next.js release. Recheck its path when upgrading Next.js.
+
+## Phase 2 demo walkthrough
+
+Use sample values only. These are front-end simulations. No reset email or SMS is delivered. There is no database, session or account creation yet. Google and Apple still show preview notices.
+
+| Path | How to reproduce |
+| --- | --- |
+| Log in | Enter aanya@example.com and Creator@123. Try an incorrect password first. |
+| Recover | Choose Forgot password?, send the link, then try Resend link or Back to Log In. |
+| Register | Enter new.creator@example.com or another valid address. Try weak123 and then Creator@123. Edit returns to the contact form. |
+| Verify mobile | Use 9876543210 or +91 98765 43210. Try 482916, then 123456. Resend becomes available after 30 seconds. |
+| Finish | The demo completion screen lets you start over. Refreshing clears all state. |
+
+Run the validation tests with `node --test tools/auth.test.mjs`. Run `npm run build` before `npm test` for the full suite.

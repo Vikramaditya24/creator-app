@@ -35,3 +35,17 @@ The in-app browser timed out reaching the local servers. Browser comparison, key
 ### Phase 1 screenshot review
 
 The supplied desktop screenshot is consistent with 1.25 physical pixels per CSS pixel. Card width and control heights agree with the design at that scale. Adjusted the decorative heading to prevent trailing overflow and follow the card vertically. A native-size visual comparison is still pending.
+
+## Phase 2 · Authentication screens · 17 December 2026
+
+Checkpoint tag **phase-2** on main. [Demo instructions](README.md#phase-2-demo-walkthrough).
+
+| Commit | Result |
+| --- | --- |
+| f84862e | Contact routing, password and OTP rules with tests |
+| ef6131e | Password and recovery forms, timer, verification and error states |
+| 506b06d | Navigation, mobile contact entry, component styles and focus handling |
+
+The production build and six tests passed. Browser checks covered invalid email, login failure and success, reset and resend, weak password, registration, Edit, OTP failure, timed resend and verification. Verified six 56px boxes on desktop and a single row at 390px. At 1440px the registration, login and OTP cards measured 454, 458 and 386px tall. The entry card measured 609.6px at 1.25 device scale because 1px borders snapped to 0.8px. No pixel equality claim.
+
+Assumptions include a single demo login, Indian mobile numbers, fixed verification code and an interim completion screen. Email, SMS, OAuth and account storage remain outside this phase. Connect onboarding in Phase 3.
