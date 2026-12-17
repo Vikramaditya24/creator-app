@@ -1,9 +1,9 @@
-main:has(.bookings){display:block;padding:0;background:white}
+main:has(.bookings){display:block;padding:0;background:white;overflow:visible}
 main:has(.bookings) .landing,.bookings .menu{display:none}
 .bookings{--line:#e1dfeb;--soft:#f5f6fa;--black:#18171d;display:grid;grid-template-columns:266px minmax(0,1fr);min-height:100dvh;background:white;color:#363347}
 .bookings :is(b,strong,h1,h2,h3){font-weight:600}
 .bookings button:hover:enabled{opacity:.78}
-.rail{position:sticky;top:0;background:var(--soft);border:1px solid #bbb;padding:24px 20px;height:100dvh;overflow:auto;display:flex;flex-direction:column}
+.rail{position:sticky;top:0;background:var(--soft);border:1px solid #bbb;padding:24px 20px;height:100dvh;min-height:max-content;align-self:start;display:flex;flex-direction:column}
 .rail small{display:block;text-transform:uppercase;color:#686977;font-size:12px;margin:23px 0 13px}
 .rail nav small{margin:23px 10px 6px}
 .rail nav button,.site-link{display:flex;align-items:center;gap:10px;width:100%;padding:0 9px;height:44px;border:1px solid transparent;border-radius:8px;white-space:nowrap}
@@ -63,10 +63,21 @@ main:has(.bookings) .landing,.bookings .menu{display:none}
  .stats article,.stats p{font-size:13px}
  .agenda{grid-template-columns:minmax(0,1fr) 280px;gap:14px}
 }
+@media(min-width:1221px) and (max-height:800px){
+ .rail{padding-block:14px}
+ .rail small,.rail nav small{margin-block:12px 5px}
+ .rail nav button{height:38px}
+ .rail summary{height:54px}
+}
+@media(min-width:1221px) and (max-height:660px){
+ .rail{position:static;height:auto;align-self:stretch}
+}
 @media(max-width:1220px){
+ body:has(.rail.expanded){overflow:hidden}
+ .bookings:has(.expanded) .menu{position:sticky;top:0;z-index:2}
  .bookings{display:block}
  .bookings .menu{display:block;width:100%;padding:14px 20px;text-align:left;background:var(--soft);font-weight:600}
- .rail{display:none;position:absolute;top:52px;z-index:2;width:266px;height:calc(100dvh - 52px)}
+ .rail{display:none;position:fixed;min-height:0;overflow:auto;top:52px;z-index:2;width:266px;height:calc(100dvh - 52px)}
  .rail.expanded{display:flex}
 }
 @media(max-width:940px){
