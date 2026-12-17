@@ -76,3 +76,11 @@ Compared Edge renders with 1440 × 1024 Figma exports and checked both layouts a
 ff1d370 implements C23 (request drawer), C36 (decline form) and C32 (refund feedback), plus an inferred accept flow and empty pending state. Decline reason, optional note and booking-link preference are stored in the decision for this demo. Accept inserts the call in chronological order. Undo reverses the latest decision for eight seconds. All state is in memory and resets on reload. No real payment, refund, booking or message is sent. The additional conflicting request described in C23 is informational sample copy.
 
 Production build (including TypeScript) and all ten regression tests passed. Figma frames were inspected at enlarged canvas zoom. The local browser connection timed out, so interactive browser validation and exact pixel comparison remain pending.
+
+## Phase 4c - Availability and pricing
+
+Implements C5, C25, C26/C26b, C27, C40/C40b and C41/C42. Manage availability and both setup buttons enter the editor. Drafts are separate from saved settings; save, discard and cancel preserve the intended destination. The dashboard stays mounted so request decisions survive editing. Hours are sorted and validated against overlap; copying replaces selected days and skips identical schedules. Calendar ranges are inclusive and cannot overlap existing exceptions.
+
+The pricing tab and its editable video/voice amounts are inferred from the booking examples. The October 2026 calendar and example conflict warnings are fixed demo data from C27 (distinct from C1's sample upcoming list). Settings last for the mounted session; booking links, payments and availability publication have no backend. Browser checks at 1440px and 390px covered add hours, copy/recopy, date selection, warning, save on tab change, discard on exit, retained settings and request drawer. Exact pixel parity remains unverified.
+
+Implementation commit d2f93a6. Production build and all 13 automated tests passed. Tested saving a copied schedule, then returning to the booking request drawer.
