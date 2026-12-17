@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+.env*
+!.env.example
+*.log
+*.fig
+.DS_Store
+Thumbs.db
