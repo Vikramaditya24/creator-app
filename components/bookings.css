@@ -1,6 +1,6 @@
-main:has(.bookings){display:block;padding:0;background:white;overflow:visible}
+main:has(.bookings){display:block;width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;place-items:stretch;background:white;overflow:visible}
 main:has(.bookings) .landing,.bookings .menu{display:none}
-.bookings{--line:#e1dfeb;--soft:#f5f6fa;--black:#18171d;display:grid;grid-template-columns:266px minmax(0,1fr);min-height:100dvh;background:white;color:#363347}
+.bookings{--line:#e1dfeb;--soft:#f5f6fa;--black:#18171d;display:grid;grid-template-columns:266px minmax(0,1fr);width:100%;max-width:none;margin:0;min-height:100dvh;background:white;color:#363347}
 .bookings :is(b,strong,h1,h2,h3){font-weight:600}
 .bookings button:hover:enabled{opacity:.78}
 .rail{position:sticky;top:0;background:var(--soft);border:1px solid #bbb;padding:24px 20px;height:100dvh;min-height:max-content;align-self:start;display:flex;flex-direction:column}
