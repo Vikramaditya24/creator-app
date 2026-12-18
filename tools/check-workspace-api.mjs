@@ -7,6 +7,7 @@ assert.equal(initial.status,200);
 const cookieHeader=initial.headers.get("set-cookie");
 assert.match(cookieHeader,/HttpOnly/i);
 assert.match(cookieHeader,/SameSite=strict/i);
+if(url.protocol==="https:")assert.match(cookieHeader,/;\s*Secure\b/i);
 const cookie=cookieHeader.split(";")[0];
 const {workspace}=await initial.json();
 const headers={cookie,"Content-Type":"application/json",origin:url.origin};
@@ -19,6 +20,7 @@ try{
   assert.deepEqual((await (await request("GET")).json()).workspace,workspace);
   assert.equal((await request("PUT",{...workspace,settings:{...workspace.settings,videoPrice:-1}})).status,422);
   assert.equal((await request("PUT",workspace,{"sec-fetch-site":"cross-site",origin:"https://example.invalid"})).status,403);
+  assert.equal((await request("PUT",workspace,{origin:"https://example.invalid"})).status,403);
   assert.equal((await fetch(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(workspace)})).status,403);
   const stranger=await fetch(url);
   assert.deepEqual((await stranger.json()).workspace.decisions,{});
@@ -38,3 +40,4 @@ try{
   assert.deepEqual((await (await request("GET")).json()).workspace.decisions,{});
   console.log("Workspace HTTP checks passed: persistence, invalid data, cross-origin, session isolation, scope isolation, profile/photo/theme and reset.");
 }finally{await request("DELETE")}
+

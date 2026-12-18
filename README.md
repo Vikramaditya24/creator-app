@@ -60,7 +60,7 @@ The default dashboard saves changes across reloads. Explicit preview URLs are te
 | `public/` | Local visual assets |
 | `tools/` | Regression tests, HTTP integration test and visual comparison utility |
 
-The workspace API exposes `GET`, `PUT` and `DELETE` at `/api/workspace`, with independent creator and sample scopes. An anonymous HttpOnly, SameSite cookie identifies each browser workspace. The API validates saved data, and the database is excluded from Git. Set `CREATORS_DATA_DIR` to change the storage directory.
+The workspace API exposes `GET`, `PUT` and `DELETE` at `/api/workspace`, with independent creator and sample scopes. An anonymous HttpOnly, SameSite cookie identifies each browser workspace. The API validates saved data, and the database is excluded from Git. Set `CREATORS_DATA_DIR` to change the storage directory. Behind a reverse proxy, set `CREATORS_PUBLIC_ORIGIN` to the canonical public origin if the host does not supply `RENDER_EXTERNAL_URL`.
 
 ## Verification
 
@@ -69,7 +69,7 @@ npm run build
 npm test
 ```
 
-The 20 regression tests cover authentication validation, profile cropping, booking state transitions, schedule rules, reference assets and workspace isolation. To verify the running API:
+The regression tests cover authentication validation, profile cropping, booking state transitions, schedule rules, reference assets and workspace isolation. To verify the running API:
 
 ```bash
 node tools/check-workspace-api.mjs
@@ -93,3 +93,4 @@ The free hosting configuration may have a cold start and uses ephemeral storage.
 ## Demo scope
 
 This assignment focuses on visual implementation and interactive frontend flows. Authentication, social sign-in, email/SMS delivery, payments, video calls and website publication are simulated; no real accounts, transactions or messages are created. The mobile and tablet layouts adapt the supplied desktop designs. Reference measurements were reviewed, but exact pixel equality across every screen has not been established.
+

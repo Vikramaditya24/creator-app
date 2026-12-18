@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { freshWorkspace, MAX_BODY, validWorkspace, type Scope } from "../../../lib/workspace-model";
 import { workspaceStore } from "../../../lib/workspace-store";
+import { allowsWorkspaceWrite, workspaceCookieIsSecure } from "../../../lib/workspace-origin";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -15,12 +16,10 @@ function idOf(req:NextRequest){
   const id=req.cookies.get(cookie)?.value;
   return id&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)?id:null;
 }
+function configuredOrigin(){return process.env.CREATORS_PUBLIC_ORIGIN||process.env.RENDER_EXTERNAL_URL}
 function sameOrigin(req:NextRequest){
-  // The request must be a same-origin fetch. The SameSite cookie is a second defense.
-  const site=req.headers.get("sec-fetch-site");
-  if(site&&site!=="same-origin"&&site!=="none")return false;
-  const origin=req.headers.get("origin");
-  return !origin||new URL(origin).host===req.nextUrl.host;
+  // Render terminates TLS before forwarding to Next.js; its public URL is canonical.
+  return allowsWorkspaceWrite(req.headers,req.nextUrl.href,configuredOrigin());
 }
 export async function GET(req:NextRequest) {
   const scope=scopeOf(req);
@@ -28,7 +27,7 @@ export async function GET(req:NextRequest) {
   const current=idOf(req),id=current||randomUUID();
   try{
     const res=response({workspace:workspaceStore().get(id,scope)||freshWorkspace()});
-    if(!current)res.cookies.set(cookie,id,{httpOnly:true,sameSite:"strict",secure:req.nextUrl.protocol==="https:",path:"/",maxAge:60*60*24*30});
+    if(!current)res.cookies.set(cookie,id,{httpOnly:true,sameSite:"strict",secure:workspaceCookieIsSecure(req.nextUrl.href,configuredOrigin()),path:"/",maxAge:60*60*24*30});
     return res;
   }catch{return response({error:"Workspace unavailable. Try again."},503)}
 }
@@ -56,3 +55,4 @@ export async function DELETE(req:NextRequest){
   if(!id||!sameOrigin(req))return response({error:"Workspace session required"},403);
   try{workspaceStore().delete(id,scope);return response({saved:true})}catch{return response({error:"Unable to reset. Try again."},503)}
 }
+
