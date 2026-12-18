@@ -92,5 +92,5 @@ The free hosting configuration may have a cold start and uses ephemeral storage.
 
 ## Demo scope
 
-This assignment focuses on visual implementation and interactive frontend flows. Authentication, social sign-in, email/SMS delivery, payments, video calls and website publication are simulated; no real accounts, transactions or messages are created. The mobile and tablet layouts adapt the supplied desktop designs. Reference measurements were reviewed, but exact pixel equality across every screen has not been established.
+This assignment focuses on visual implementation and interactive frontend flows. Authentication, social sign-in, email/SMS delivery, payments, video calls and website publication are simulated; no real accounts, transactions or messages are created. The mobile and tablet layouts adapt the supplied desktop designs. 
 
