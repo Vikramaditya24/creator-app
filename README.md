@@ -2,9 +2,31 @@
 
 The submission consists of a GitHub repository URL and a live application URL. The visual reference is the [Assignment canvas](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=0-1).
 
+
+## Reviewer quick links
+
+- **Login and onboarding:** `/` (demo password `Creator@123`, sample email `aanya@example.com`, mobile verification `123456`).
+- **Bookings:** `/bookings` (populated dashboard), `/bookings?intro=1` (welcome screen).
+- **Call states:** `/bookings?call=soon` and `/bookings?call=started`.
+- **Scope:** responsive Figma implementation with functional demo interactions. No real authentication, payments, SMS, email, calls, or website publication.
+- **Stack:** Next.js App Router, React, TypeScript, CSS/Tailwind, Node.js route handlers, SQLite.
+
+## Deployment
+
+The repository targets Node.js 24.14.0 (see `.node-version`). It includes a Render Blueprint (`render.yaml`) and a Linux GitHub Actions workflow that builds, runs regression tests and verifies the HTTP workspace API. For manual Render deployment, create a Node Web Service from this repository, use the `main` branch, select the free instance, and use:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev && npm run build && npm test` |
+| Start command | `npm start -- -H 0.0.0.0` |
+| Node version | `24.14.0` |
+| Health check | `/` |
+
+The free hosting configuration is appropriate for a short-lived assignment review: a cold start may delay loading, and SQLite data can be lost when the instance sleeps, restarts or redeploys. Refresh persistence works while the instance is running. For durable hosting, use a single paid Node service with a persistent disk mounted at `/var/data`, and set `CREATORS_DATA_DIR=/var/data`. The free Blueprint does not create a paid disk or service. No API secrets are required.
+
 ## Reviewing changes
 
-Commits use a phase scope such as docs(phase-0) or feat(phase-1). Each phase ends with a PHASES.md entry and an annotated tag named phase-N. Keep fixes as separate commits so the reasoning and verification remain visible.
+Commits use a phase scope such as docs(phase-0) or feat(phase-1). Each phase records its changes and verification in PHASES.md and uses a checkpoint tag named phase-N. Keep fixes as separate commits so the reasoning and verification remain visible.
 
 - Run `git log --oneline --decorate --reverse` for the full timeline.
 - Run `git log --oneline --grep="(phase-0)"` for one phase.
@@ -24,9 +46,9 @@ Commits use a phase scope such as docs(phase-0) or feat(phase-1). Each phase end
 
 The sequence is a project plan. The job description leaves the assignment stack and backend scope open.
 
-## Running the first screen
+## Quick start
 
-Use Node 24 and npm. From a fresh checkout run `npm install`, then `npm run dev` and open http://localhost:3000. The preview uses an anonymous, browser-scoped demo workspace saved by the local API. No credentials are sent and no provider sign-in occurs.
+Use Node 24 and npm. From a fresh checkout run `npm ci`, then `npm run dev` and open http://localhost:3000. The preview uses an anonymous, browser-scoped demo workspace saved by the local API. No credentials are sent and no provider sign-in occurs.
 
 For a production review run `npm run build`, `npm test`, then `npm start -- -H 127.0.0.1 -p 3100`. The tests inspect compiled markup and local assets.
 
@@ -91,3 +113,4 @@ SQLite is provided by Node 24 (node:sqlite); no external database service or pas
 ## Phase 6 visual review
 
 See [visual review measurements and final checklist](docs/phase-6-visual-review.md). The comparison helper accepts a native-size PNG, optional route and optional local origin, e.g. npm run compare -- "path/to/reference.png" "/bookings?call=waiting" http://127.0.0.1:3100. It supports reference, implementation, overlay and difference views. The original Figma exports stay outside Git.
+

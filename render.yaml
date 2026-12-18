@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: creator-app
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build && npm test
+    startCommand: npm start -- -H 0.0.0.0
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: CREATORS_DATA_DIR
+        value: /opt/render/project/src/.data
