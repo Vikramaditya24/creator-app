@@ -1,116 +1,95 @@
-# Creators.app assignment
+# Creators.app
 
-The submission consists of a GitHub repository URL and a live application URL. The visual reference is the [Assignment canvas](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=0-1).
+A responsive implementation of the creator authentication, onboarding and bookings experience from the supplied [Figma design](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=0-1).
 
+## Features
 
-## Reviewer quick links
+- **Authentication:** email and mobile entry, login, registration, password recovery, OTP, validation and error states.
+- **Creator onboarding:** profile completion, username suggestions, avatar cropping, and website preview with theme customization.
+- **Bookings:** request details, accept/decline with undo, upcoming and past calls, cancellation, availability, pricing and timed call reminders.
+- **Responsive interface:** desktop, tablet and mobile layouts, keyboard-accessible controls and dialogs.
+- **Demo persistence:** browser-scoped SQLite storage for completed onboarding, settings and booking decisions.
 
-- **Login and onboarding:** `/` (demo password `Creator@123`, sample email `aanya@example.com`, mobile verification `123456`).
-- **Bookings:** `/bookings` (populated dashboard), `/bookings?intro=1` (welcome screen).
-- **Call states:** `/bookings?call=soon` and `/bookings?call=started`.
-- **Scope:** responsive Figma implementation with functional demo interactions. No real authentication, payments, SMS, email, calls, or website publication.
-- **Stack:** Next.js App Router, React, TypeScript, CSS/Tailwind, Node.js route handlers, SQLite.
+## Technology
+
+Next.js App Router, React, TypeScript, CSS/Tailwind, Node.js route handlers and SQLite (`node:sqlite`).
+
+## Run locally
+
+Requires Node.js 24 (the project pins 24.14.0) and npm. No environment secrets or external database are required.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Demo walkthrough
+
+Use synthetic details and a sample image; this is not a real authentication service.
+
+| Flow | How to try it |
+| --- | --- |
+| Email login | Enter `aanya@example.com`, then `Creator@123`. |
+| Signup | Enter `new.creator@example.com` and choose a valid password, e.g. `Creator@123`. |
+| Mobile verification | Enter `9876543210` and use OTP `123456`. |
+| Creator profile | Enter a name, choose an available username and upload a sample JPG or PNG. Crop and save the photo. |
+| Website preview | Customize color and font; complete or skip to bookings. |
+| Booking requests | Accept, decline or view a request; open availability and pricing to edit settings. |
+
+For direct access to booking states:
+
+| Screen | Route |
+| --- | --- |
+| Booking welcome | `/bookings?intro=1` |
+| Bookings dashboard | `/bookings` |
+| Join window open | `/bookings?call=soon` |
+| Upcoming call reminder | `/bookings?call=reminder` |
+| Live call and notification | `/bookings?call=started` |
+
+The default dashboard saves changes across reloads. Explicit preview URLs are temporary fixtures so each state can be reproduced independently.
+
+## Architecture
+
+| Directory | Responsibility |
+| --- | --- |
+| `app/` | Pages, global styling and workspace API |
+| `components/` | Reusable UI, feature components, validation and booking state logic |
+| `lib/` | Workspace model, validation and SQLite storage |
+| `public/` | Local visual assets |
+| `tools/` | Regression tests, HTTP integration test and visual comparison utility |
+
+The workspace API exposes `GET`, `PUT` and `DELETE` at `/api/workspace`, with independent creator and sample scopes. An anonymous HttpOnly, SameSite cookie identifies each browser workspace. The API validates saved data, and the database is excluded from Git. Set `CREATORS_DATA_DIR` to change the storage directory.
+
+## Verification
+
+```bash
+npm run build
+npm test
+```
+
+The 20 regression tests cover authentication validation, profile cropping, booking state transitions, schedule rules, reference assets and workspace isolation. To verify the running API:
+
+```bash
+node tools/check-workspace-api.mjs
+```
+
+This uses an isolated synthetic workspace and cleans up its own test data. The GitHub Actions workflow runs the build, regression tests and HTTP integration check on Linux. See [visual verification](docs/visual-review.md) for reference measurements and comparison instructions.
 
 ## Deployment
 
-The repository targets Node.js 24.14.0 (see `.node-version`). It includes a Render Blueprint (`render.yaml`) and a Linux GitHub Actions workflow that builds, runs regression tests and verifies the HTTP workspace API. For manual Render deployment, create a Node Web Service from this repository, use the `main` branch, select the free instance, and use:
+`render.yaml` configures a Node.js web service with the following settings:
 
 | Setting | Value |
 | --- | --- |
-| Build command | `npm ci --include=dev && npm run build && npm test` |
-| Start command | `npm start -- -H 0.0.0.0` |
-| Node version | `24.14.0` |
+| Build | `npm ci --include=dev && npm run build && npm test` |
+| Start | `npm start -- -H 0.0.0.0` |
+| Node.js | `24.14.0` |
 | Health check | `/` |
 
-The free hosting configuration is appropriate for a short-lived assignment review: a cold start may delay loading, and SQLite data can be lost when the instance sleeps, restarts or redeploys. Refresh persistence works while the instance is running. For durable hosting, use a single paid Node service with a persistent disk mounted at `/var/data`, and set `CREATORS_DATA_DIR=/var/data`. The free Blueprint does not create a paid disk or service. No API secrets are required.
+The free hosting configuration may have a cold start and uses ephemeral storage. SQLite persists across refreshes while the service is running; durable hosting requires a persistent disk with `CREATORS_DATA_DIR` pointing to its mount path.
 
-## Reviewing changes
+## Demo scope
 
-Commits use a phase scope such as docs(phase-0) or feat(phase-1). Each phase records its changes and verification in PHASES.md and uses a checkpoint tag named phase-N. Keep fixes as separate commits so the reasoning and verification remain visible.
-
-- Run `git log --oneline --decorate --reverse` for the full timeline.
-- Run `git log --oneline --grep="(phase-0)"` for one phase.
-- Run `git show phase-0:PHASES.md` for the audit checkpoint.
-- Once phase-1 exists, run `git diff --stat phase-0..phase-1` for its file changes.
-
-## Delivery sequence
-
-0. Inspect source frames, map states and establish visual checks.
-1. Set up Next.js and TypeScript, then compare the first email screen with Figma.
-2. Implement authentication states and recovery.
-3. Build creator onboarding, avatar handling and website preview.
-4. Implement bookings, availability and call states.
-5. Integrate data and services where needed. Document demo behavior.
-6. Test responsiveness, keyboard interaction and visual fidelity.
-7. Publish, verify both links in a fresh browser session and document setup.
-
-The sequence is a project plan. The job description leaves the assignment stack and backend scope open.
-
-## Quick start
-
-Use Node 24 and npm. From a fresh checkout run `npm ci`, then `npm run dev` and open http://localhost:3000. The preview uses an anonymous, browser-scoped demo workspace saved by the local API. No credentials are sent and no provider sign-in occurs.
-
-For a production review run `npm run build`, `npm test`, then `npm start -- -H 127.0.0.1 -p 3100`. The tests inspect compiled markup and local assets.
-
-### Visual review
-
-Export [3a ACC-001](https://www.figma.com/design/YdyFaMZAga19l4V4gWkBpF/Assignment?node-id=1-1527) as a 1x PNG. Keep it outside Git. With the production server running, use a second terminal to run `npm run compare -- "path/to/reference.png"`. Open http://127.0.0.1:3101 at 100% zoom. The frame is fixed at 1440 × 960. Matching pixels appear black. Scroll below the frame to toggle the difference layer. Check the direct app separately at 390px and 768px for clipping and keyboard focus.
-
-The desktop artwork includes four small raster assets extracted from the supplied frame. The backdrop is reconstructed in CSS. The local font uses the Geist file bundled with the pinned Next.js release. Recheck its path when upgrading Next.js.
-
-## Phase 2 demo walkthrough
-
-Use sample values only. Authentication is simulated. No reset email or SMS is delivered, and no real user account is created. An anonymous demo workspace cookie is used for persistence. Google and Apple still show preview notices.
-
-| Path | How to reproduce |
-| --- | --- |
-| Log in | Enter aanya@example.com and Creator@123. Try an incorrect password first. |
-| Recover | Choose Forgot password?, send the link, then try Resend link or Back to Log In. |
-| Register | Enter new.creator@example.com or another valid address. Try weak123 and then Creator@123. Edit returns to the contact form. |
-| Verify mobile | Use 9876543210 or +91 98765 43210. Try 482916, then 123456. Resend becomes available after 30 seconds. |
-| Finish | Successful authentication opens profile completion. Use Start over in the website confirmation to reset. Refreshing resumes completed onboarding stages; incomplete form fields are not saved. |
-
-Run the validation tests with `node --test tools/auth.test.mjs`. Run `npm run build` before `npm test` for the full suite.
-
-## Phase 3 walkthrough
-
-1. Complete any demo login, signup or verification path above.
-2. Enter Aanya Kapoor and try aanya. Select aanya.kapoor from the suggestions. The local reserved names are aanya, support, creators and admin.
-3. Choose a JPG or PNG. Drag or use arrow keys to position the picture, zoom, then save. A photo is required. The 300px recommendation is advisory. Select Replace Photo to change it.
-4. Continue to the website. Switch colors and fonts. The example feed is illustrative. Its subscription and posting controls do not perform transactions.
-5. Complete or skip opens the bookings introduction or dashboard. Completed profile details, cropped photo and theme survive refresh. The photo is saved in the demo workspace, not published to a real website. Alternative fonts load from Google Fonts with a system fallback.
-
-Run the crop and handle checks with `node --test tools/profile.test.mjs`.
-
-## Phase 4 walkthrough
-
-- /bookings?intro=1 opens the onboarding introduction. /bookings opens the populated dashboard.
-- Accept, decline or undo a request. Manage availability & Pricing opens the editor. Save and discard resolve draft changes.
-- The sample call clock begins 2h 15m before Kabir's call and advances in real time. For quick review, use the links below.
-
-| Preview | URL |
-| --- | --- |
-| Waiting (join disabled) | http://localhost:3000/bookings |
-| Join window open (8 minutes early) | http://localhost:3000/bookings?call=soon |
-| Ten-minute notification | http://localhost:3000/bookings?call=reminder |
-| Notification while editing availability | http://localhost:3000/bookings?call=transition (open Manage availability within 15 seconds) |
-| Call started | http://localhost:3000/bookings?call=started |
-
-Open a scheduled call's menu to view details or confirm cancellation. Cancel all upcoming calls is also available. The next-call card and list reflect changes immediately. Use Remind me in 5 min to snooze; a started-call notification replaces the upcoming reminder even if it was dismissed. Join opens a simulated lobby without microphone or camera access. No real booking, notification, cancellation, refund, call or payment is sent. The default dashboard saves decisions, cancellations and settings. The call timing preview URLs and intro preview are intentionally temporary and reload resets them.
-
-
-## Phase 5 - Persistent demo workspace
-
-The frontend calls the Next.js Node runtime API at /api/workspace?scope=creator or /api/workspace?scope=sample. GET loads a snapshot, PUT validates and saves it, and DELETE resets that scope. Each browser receives an opaque HttpOnly SameSite cookie; creator and sample scopes are independent. The sample preview query routes bypass persistence to provide reproducible call states.
-
-SQLite is provided by Node 24 (node:sqlite); no external database service or password is required. By default the database is stored in .data/workspaces.sqlite (git ignored). Set CREATORS_DATA_DIR to an absolute writable persistent directory on the deployment host if necessary. A single Node server with persistent storage is recommended; a read-only or ephemeral serverless filesystem cannot provide durable persistence. The anonymous cookie lasts 30 days; stale records are removed on a subsequent load. This is a demo, not production identity, account security, publication, payments or call delivery. Use synthetic profile details and a sample image. Settings are last-write-wins across simultaneous tabs.
-
-- To check refresh persistence, accept a request in /bookings, edit Pricing, save, reload, then reopen the editor. The changes should remain.
-- Complete a profile with a sample cropped PNG or JPG, change its theme and refresh. A completed stage is restored. Unsaved profile and availability drafts are not restored.
-- Start over in the sidebar resets the current workspace; it is destructive to that demo's saved content.
-- Run node --test tools/workspace.test.mjs for validation and SQLite tests.
-- With the server running, run node tools/check-workspace-api.mjs for the HTTP integration check (creates and cleans up its own synthetic workspace). Set CREATORS_TEST_ORIGIN to test another server.
-## Phase 6 visual review
-
-See [visual review measurements and final checklist](docs/phase-6-visual-review.md). The comparison helper accepts a native-size PNG, optional route and optional local origin, e.g. npm run compare -- "path/to/reference.png" "/bookings?call=waiting" http://127.0.0.1:3100. It supports reference, implementation, overlay and difference views. The original Figma exports stay outside Git.
-
+This assignment focuses on visual implementation and interactive frontend flows. Authentication, social sign-in, email/SMS delivery, payments, video calls and website publication are simulated; no real accounts, transactions or messages are created. The mobile and tablet layouts adapt the supplied desktop designs. Reference measurements were reviewed, but exact pixel equality across every screen has not been established.
