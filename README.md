@@ -75,7 +75,7 @@ The 20 regression tests cover authentication validation, profile cropping, booki
 node tools/check-workspace-api.mjs
 ```
 
-This uses an isolated synthetic workspace and cleans up its own test data. The GitHub Actions workflow runs the build, regression tests and HTTP integration check on Linux. See [visual verification](docs/visual-review.md) for reference measurements and comparison instructions.
+This uses an isolated synthetic workspace and cleans up its own test data. The GitHub Actions workflow runs the build, regression tests and HTTP integration check on Linux.
 
 ## Deployment
 
