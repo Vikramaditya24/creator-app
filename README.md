@@ -88,3 +88,6 @@ SQLite is provided by Node 24 (node:sqlite); no external database service or pas
 - Start over in the sidebar resets the current workspace; it is destructive to that demo's saved content.
 - Run node --test tools/workspace.test.mjs for validation and SQLite tests.
 - With the server running, run node tools/check-workspace-api.mjs for the HTTP integration check (creates and cleans up its own synthetic workspace). Set CREATORS_TEST_ORIGIN to test another server.
+## Phase 6 visual review
+
+See [visual review measurements and final checklist](docs/phase-6-visual-review.md). The comparison helper accepts a native-size PNG, optional route and optional local origin, e.g. npm run compare -- "path/to/reference.png" "/bookings?call=waiting" http://127.0.0.1:3100. It supports reference, implementation, overlay and difference views. The original Figma exports stay outside Git.
