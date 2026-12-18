@@ -10,5 +10,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 24.14.0
+      - key: NEXT_TELEMETRY_DISABLED
+        value: '1'
       - key: CREATORS_DATA_DIR
         value: /opt/render/project/src/.data
+
