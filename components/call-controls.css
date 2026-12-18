@@ -5,7 +5,7 @@
 .call-chip.soon{background:#e6f7ed;color:#138052}
 .call-chip.live{background:#fdebec;color:#dc4548}
 .call-join{width:100%;border-radius:10px;height:33px;font-size:13px;font-weight:600}
-.call-join.waiting{background:#ffffff18;color:#cbcbd3}
+.call-join.waiting{background:#2e2d34;color:#cbcbd3}
 .call-join.soon{background:white;color:#18171d}
 .call-join.live{background:#dc4548;color:white}
 .call-menu{position:relative;flex:none}
@@ -28,3 +28,10 @@
 .call-preview{display:grid;justify-items:center;gap:8px;background:var(--soft);margin-top:20px;padding:24px;border-radius:12px;text-align:center}
 .call-preview small{color:#5f6071}
 @media(max-width:600px){.call-reminder{right:12px;top:60px}.call-status{gap:6px}.call-dialog-body{padding:18px}}
+
+.call-status .action,.call-reminder .action{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.call-status .action .call-icon,.call-reminder .action .call-icon{filter:brightness(0) invert(1)}
+body:has(.call-dialog[open]){overflow:hidden}
+.call-dialog{max-height:calc(100dvh - 24px);overflow:auto}
+.call-dialog footer{flex-wrap:wrap}
+.call-reminder .action{min-width:0}

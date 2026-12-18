@@ -7,10 +7,10 @@ body:has(.fan-dialog[open]) {overflow:hidden}
 .fan-dialog p {color:#62626f}
 .fan-dialog fieldset button {border:1px solid var(--line);padding:7px 13px;border-radius:30px;font-weight:500}
 .fan-dialog fieldset [aria-pressed=true] {color:white;background:var(--black)}
-.note {border:1px solid var(--line);border-radius:10px;padding:12px 16px 8px}
-.note:focus-within {border-color:var(--black);box-shadow:0 0 0 .5px var(--black)}
-.note textarea {display:block;width:100%;resize:none;font-size:15px;height:58px;outline:none}
-.note output {display:block;text-align:right;color:#83838c;font-size:12px}
+.fan-dialog .note {border:1px solid var(--line);border-radius:10px;padding:12px 16px 8px}
+.fan-dialog .note:focus-within {border-color:var(--black);box-shadow:0 0 0 .5px var(--black)}
+.fan-dialog .note textarea {display:block;width:100%;resize:none;font-size:15px;height:58px;outline:none}
+.fan-dialog .note output {display:block;text-align:right;color:#83838c;font-size:12px}
 .refund,.fan-dialog blockquote {padding:11px 16px;background:var(--soft);border-radius:12px;font-size:13px}
 .refund:before {content:"▣";margin-right:10px}
 .fan-dialog footer {display:flex;justify-content:flex-end;gap:10px;padding-top:20px}

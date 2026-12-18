@@ -53,3 +53,6 @@ main:has(.onboarding) .landing { filter:blur(9px); }
   .onboarding h1 {font-size:24px}
   .onboarding label input {padding:0 10px}
 }
+
+.crop {max-height:calc(100dvh - 24px);overflow:auto}
+@media(max-height:680px){.crop .stage,.crop .upload-failed{width:min(100%,max(120px,calc(100dvh - 250px)));margin-inline:auto}}

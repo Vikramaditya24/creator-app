@@ -96,3 +96,5 @@ body:has(.availability-modal[open]){overflow:hidden}
 .availability input[type=checkbox]:checked,.availability-modal input[type=checkbox]:checked{background:#18171d;border-color:#18171d;color:white}
 .availability input[type=checkbox]:checked::after,.availability-modal input[type=checkbox]:checked::after{content:"✓";font-size:13px;line-height:1}
 .availability input[type=checkbox]:disabled{background:#f0f0ee;color:#c4c4c9;border-color:#dedee1;cursor:default}
+
+@media(max-width:600px){.booking-link{max-width:calc(100vw - 16px)}.booking-link>div{min-width:0;overflow-wrap:anywhere}.timezone{max-width:100%}.timezone select{min-width:0;max-width:100%}.rule select{max-width:50%;min-width:0}.pricing label{flex-wrap:wrap}}

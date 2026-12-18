@@ -1,3 +1,4 @@
+import { CallIcon } from "./call-icon";
 import { useEffect, useRef, useState } from "react";
 import { callPhase, countdown, startAt, opensAt, callDescription, timeLabel, minute, type Call, type CallPhase } from "./call-model";
 import "./call-controls.css";
@@ -8,7 +9,7 @@ export function CallStatus({call,now,join}:{call:Call;now:number;join:()=>void})
   if(phase==="ended") return null;
   return <div className="call-status">
     <span className={"call-chip "+phase}>{phase==="live"?"● Live":"◷ Starts in "+countdown(startAt(call)-now)}</span>
-    <button className={"action "+(phase==="live"?"danger":"dark")} onClick={join}>▱ {phase==="live"?"Join now":"Join"}</button>
+    <button className={"action "+(phase==="live"?"danger":"dark")} onClick={join}><CallIcon kind="video"/>{phase==="live"?"Join now":"Join"}</button>
   </div>;
 }
 
@@ -85,7 +86,7 @@ export function CallReminder({call,phase,now,dismiss,snooze,join}:{call:Call;pha
     </div></div>
     <div className="grid grid-cols-2 gap-2 mt-3">
       <button className="action" onClick={live?dismiss:snooze}>{live?"Dismiss":"Remind me in 5 min"}</button>
-      <button className={"action "+(live?"danger":"dark")} onClick={join}>▱ {live?"Join now":"Open lobby"}</button>
+      <button className={"action "+(live?"danger":"dark")} onClick={join}><CallIcon kind="video"/>{live?"Join now":"Open lobby"}</button>
     </div>
   </section>;
 }

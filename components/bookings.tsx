@@ -5,6 +5,7 @@ import { Availability, type AvailabilityHandle } from "./availability";
 import { useWorkspace } from "./workspace-provider";
 import type { AvailabilitySettings } from "./availability-model";
 import { activeCalls, callPhase, minute, notificationKey, previewTime, shouldRemind, type Call } from "./call-model";
+import { CallIcon } from "./call-icon";
 import { CallStatus, NextCall, CallMenu, CallDialog, CallReminder, type CallPanel } from "./call-controls";
 
 
@@ -22,7 +23,7 @@ const groups = [
 
 function Sidebar({profile,back,edit,exit,open,go,notify}:Props & {open:boolean;go:()=>void;notify:Notify}) {
   const initials = profile ? (profile.first[0]+profile.last[0]).toUpperCase() : "KD";
-  return <aside className={open?"rail expanded":"rail"}>
+  return <aside id="booking-navigation" className={open?"rail expanded":"rail"}>
     <strong className="flex items-center gap-2"><i className="size-6 rounded-md bg-[#18171d]"/>Creators.app</strong>
     <small>Your website</small>
     <button className="site-link" onClick={back ?? (()=>location.assign("/"))}>
@@ -80,8 +81,8 @@ function Welcome({start}:{start:()=>void}) {
 }
 
 function Avatar({name}:{name:string}) {
-  return name==="Meera Iyer"?<span className="size-6 text-center rounded-full bg-purple-100">M</span>:
-    <img className="size-6" alt="" src={"/bookings/"+name.split(" ")[0].toLowerCase()+".png"}/>;
+  return name==="Meera Iyer"?<span className="booking-avatar size-6 text-center rounded-full bg-purple-100">M</span>:
+    <img className="booking-avatar size-6" alt="" src={"/bookings/"+name.split(" ")[0].toLowerCase()+".png"}/>;
 }
 
 function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past}:{notify:Notify;decisions:Partial<Record<string,Decision>>;setDecisions:React.Dispatch<React.SetStateAction<Partial<Record<string,Decision>>>>;upcoming:Call[];now:number;showCall:(panel:CallPanel)=>void;join:(call:Call)=>void;past:Call[]}) {
@@ -105,7 +106,7 @@ function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past
     setLast(fan);
   }
   return <section className="min-w-0">
-    <button className="block ml-auto mb-[22px] font-medium" onClick={()=>showCall({kind:"past",calls:past})}>Past calls 〉</button>
+    <button className="block ml-auto mb-[21px] font-medium" onClick={()=>showCall({kind:"past",calls:past})}>Past calls 〉</button>
     <div className="flex flex-wrap items-center justify-between gap-1">
       <h2>Needs your response <span className="pill">{pending.length}</span></h2>
       <span className="text-xs text-[#898999]">Unanswered requests expire after 48h, or 2h before the call</span>
@@ -114,7 +115,7 @@ function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past
     {pending.map(r=><article className="request" key={r.name}>
       <div className="flex flex-wrap justify-between gap-1">
         <div className="flex gap-2"><Avatar name={r.name}/><div>
-          <b>{r.name}</b> <span className="ml-3 text-[11px] font-medium">{r.conflict?"▫":"☏"}　{r.kind}</span>
+          <b>{r.name}</b> <span className="request-kind ml-3 text-[11px] font-medium"><CallIcon kind={r.kind.startsWith("Video")?"video":"voice"}/>{r.kind}</span>
           <p className="mt-1">{r.bio}</p>
         </div></div>
         <div className="text-right"><b>₹{r.price}</b><div className="deadline">◷　Respond in {r.hours}h</div></div>
@@ -122,7 +123,7 @@ function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past
       <div className="mt-3 font-medium flex items-center gap-1"><img src="/bookings/nav1.png" alt=""/>{r.date}</div>
       {r.conflict && <div className="pill mt-2">◷　1 other request for this time · the first one you accept gets the slot</div>}
       {decisions["Priya Sharma"]?.status==="declined" && <p className="mt-2">“{r.message}”</p>}
-      <footer className="flex items-center gap-2.5 mt-3.5">
+      <footer className="flex items-center gap-2.5 mt-3">
         <button className="mr-auto font-medium" onClick={()=>show(r,"details")}>View details 〉</button>
         <button className="action" onClick={()=>show(r,"decline")}>Decline</button>
         <button className="action dark" onClick={()=>decide(r,{status:"accepted"})}>Accept</button>
@@ -136,7 +137,7 @@ function Schedule({notify,decisions,setDecisions,upcoming,now,showCall,join,past
         const phase=callPhase(call,now);
         return <article className="scheduled" key={name}>
           <div className={day==="TODAY"?"day dark":"day"}>{day}<b>{date}</b></div>
-          <Avatar name={name}/><div className="mr-auto"><b>{name}</b><p>{info}</p></div>
+          <Avatar name={name}/><div className="mr-auto"><b>{name}</b><p className="scheduled-info"><CallIcon kind={info.includes("Voice")?"voice":"video"}/>{info}</p></div>
           {i===0||phase!=="waiting"?<CallStatus call={call} now={now} join={()=>join(call)}/>:<button className="action" onClick={()=>showCall({kind:"details",call})}>Details</button>}
           <CallMenu name={name} details={()=>showCall({kind:"details",call})} cancel={()=>showCall({kind:"cancel",call})}/>
         </article>
@@ -173,7 +174,7 @@ function Dashboard({manage,...props}:Parameters<typeof Schedule>[0]&{manage:()=>
       <Schedule {...props}/>
       <aside>
         <NextCall call={upcoming[0]} now={now} join={()=>join(upcoming[0])}/>
-        <button className="mt-4 flex items-center text-left text-[13px] leading-[17px] font-medium w-full border border-stroke rounded-xl px-4 py-3 gap-3" onClick={()=>notify("AI agent summaries")}>✧ <span>Your AI agent spoke with 2 brands — Zomato and Lenskart</span><b className="shrink-0">View all 〉</b></button>
+        <button className="mt-4 flex items-center text-left text-[13px] leading-[17px] font-medium w-full border border-stroke rounded-xl px-4 py-3 gap-3" onClick={()=>notify("AI agent summaries")}><CallIcon kind="sparkle"/><span>Your AI agent spoke with 2 brands — Zomato and Lenskart</span><b className="shrink-0">View all 〉</b></button>
       </aside>
     </div>
   </>;
@@ -197,6 +198,13 @@ export function Bookings(props:Props) {
   }
   const availabilityController=useRef<AvailabilityHandle>(null);
   const [open,setOpen]=useState(false);
+  const menuButton=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    function escape(event:KeyboardEvent){if(event.key==="Escape"){setOpen(false);menuButton.current?.focus()}}
+    document.addEventListener("keydown",escape);
+    return ()=>document.removeEventListener("keydown",escape);
+  },[open]);
   const [notice,notify]=useState("");
   const [now,setNow]=useState(()=>previewTime(props.callPreview));
   const [callPanel,setCallPanel]=useState<CallPanel>();
@@ -225,7 +233,8 @@ export function Bookings(props:Props) {
   function go(){navigate(()=>{if(props.profile)void change({stage:"dashboard"});setIntro(false);setAvailability(false);setOpen(false);notify("");window.scrollTo(0,0)})}
   function manage(){if(props.profile)void change({stage:"dashboard"});setAvailability(true);setIntro(false);setOpen(false);notify("");window.scrollTo(0,0)}
   return <div className="bookings">
-    <button className="menu" aria-expanded={open} onClick={()=>setOpen(!open)}>☰　Creators.app</button>
+    <button ref={menuButton} className="menu" aria-controls="booking-navigation" aria-expanded={open} onClick={()=>setOpen(!open)}>☰　Creators.app</button>
+    {open&&<button className="rail-backdrop" aria-label="Close navigation" onClick={()=>{setOpen(false);menuButton.current?.focus()}}/>}
     <Sidebar {...props} back={props.back?()=>navigate(props.back!):availability?()=>navigate(()=>location.assign("/")):undefined} edit={props.edit?()=>navigate(props.edit!):undefined} exit={()=>navigate(props.exit??(async()=>{if(await reset())location.assign("/")}))} open={open} go={go} notify={action=>{setOpen(false);notify(action)}}/>
     <div className={intro?"desk intro":"desk"}>
       <div hidden={availability}>

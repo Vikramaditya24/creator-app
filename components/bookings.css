@@ -1,9 +1,9 @@
 main:has(.bookings){display:block;width:100%;max-width:none;min-height:100dvh;margin:0;padding:0;place-items:stretch;background:white;overflow:visible}
 main:has(.bookings) .landing,.bookings .menu{display:none}
-.bookings{--line:#e1dfeb;--soft:#f5f6fa;--black:#18171d;display:grid;grid-template-columns:266px minmax(0,1fr);width:100%;max-width:none;margin:0;min-height:100dvh;background:white;color:#363347}
+.bookings{--line:#e2e0e6;--soft:#f5f6f9;--black:#18171d;display:grid;grid-template-columns:266px minmax(0,1fr);width:100%;max-width:none;margin:0;min-height:100dvh;background:white;color:#363347}
 .bookings :is(b,strong,h1,h2,h3){font-weight:600}
 .bookings button:hover:enabled{opacity:.78}
-.rail{position:sticky;top:0;background:var(--soft);border:1px solid #bbb;padding:24px 20px;height:100dvh;min-height:max-content;align-self:start;display:flex;flex-direction:column}
+.rail{position:sticky;top:0;background:var(--soft);border:1px solid #c0bebc;padding:24px 20px;height:100dvh;min-height:max-content;align-self:start;display:flex;flex-direction:column}
 .rail small{display:block;text-transform:uppercase;color:#686977;font-size:12px;margin:23px 0 13px}
 .rail nav small{margin:23px 10px 6px}
 .rail nav button,.site-link{display:flex;align-items:center;gap:10px;width:100%;padding:0 9px;height:44px;border:1px solid transparent;border-radius:8px;white-space:nowrap}
@@ -11,13 +11,13 @@ main:has(.bookings) .landing,.bookings .menu{display:none}
 .site-link{height:56px;flex-shrink:0;border-radius:12px;padding:0 11px;font-size:13px}
 .site-link span:nth-child(2){margin-right:auto}
 .rail summary{height:63px;font-size:14px}
-.monogram{display:grid;place-items:center;border-radius:100%;background:#292929;color:white;font-size:12px;flex:none;width:32px;height:32px}
+.monogram{display:grid;place-items:center;border-radius:100%;background:#2b2b2b;color:white;font-size:12px;flex:none;width:32px;height:32px}
 .desk{position:relative;padding:32px 40px 32px 34px;font-size:14px;min-width:0}
 .desk h1{color:var(--black);font-size:24px;line-height:32px;outline:none;margin-bottom:4px}
-.desk>p,.steps,.request p,.scheduled p{color:#5f6071}
+.desk>div>p,.steps,.request p,.scheduled p{color:#5f6071}
 .desk.intro{padding:40px}
 .intro h1{font-size:28px;line-height:35px}
-.pitch{background:var(--black) url(/bookings/hero.png) right center no-repeat;border-radius:24px;color:white;padding:54px 56px;margin:18px 0 20px;min-height:404px}
+.pitch{background:var(--black) url(/bookings/hero.png) right 24px center no-repeat;border-radius:24px;color:white;padding:54px 56px 52px;margin:18px 0 20px;min-height:404px}
 .pitch h2{font-size:38px;line-height:46px;margin:18px 0}
 .pitch p{font-size:16px;line-height:25px;color:#c7c6ce;max-width:540px}
 .pitch button{margin:18px 0;background:white;color:var(--black);border-radius:12px;font-size:15px;font-weight:600;width:185px;height:48px}
@@ -45,15 +45,15 @@ main:has(.bookings) .landing,.bookings .menu{display:none}
 .request,.scheduled{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:20px;font-size:13px;line-height:20px}
 .request b{font-size:15px;color:var(--black)}
 .request .pill{border-radius:6px}
-.deadline{display:block;margin-top:6px;background:#fff4e6;color:#bd5600}
+.deadline{display:block;margin-top:6px;background:#fff4e5;color:#bd5600}
 .scheduled{display:flex;gap:8px;align-items:center;border:none;margin:0;border-radius:0;padding:16px 20px}
 .scheduled+.scheduled{border-top:1px solid var(--line)}
-.scheduled img{margin-top:-14px}
+.scheduled .booking-avatar{margin-top:-14px}
 .scheduled b{font-size:14px;color:var(--black)}
 .day{flex:none;width:54px;padding:5px 0;height:54px;text-align:center;background:var(--soft);font-size:10px;border-radius:10px;color:#888998;font-weight:600;margin-right:8px}
 .day b{display:block;font-size:18px}
 .dark b{color:white}
-.dark :is(.monogram,.pill){background:#ffffff18;color:inherit}
+.dark :is(.monogram,.pill){background:#2e2d34;color:inherit}
 .dark .monogram{width:40px;height:40px;font-size:15px}
 .agenda aside article.dark{color:#c9c8d2}
 @media(max-width:1360px){
@@ -103,10 +103,37 @@ main:has(.bookings) .landing,.bookings .menu{display:none}
 .agenda h2{line-height:18px}
 .request{line-height:19px}
 .request .action.dark,.steps .action.dark{border:0}
+.steps .action{padding:6px 14px}
 .steps .action img{display:inline-block;filter:invert(1);mix-blend-mode:screen;width:14px;margin-right:8px}
 @media(max-width:600px){
  .request>div:first-child>div:last-child{display:flex;align-items:center;justify-content:space-between;width:100%;padding-left:32px}
  .scheduled>div:nth-child(3){flex:1;min-width:140px}
  .scheduled>div:nth-child(3) p{font-size:12px}
  .scheduled> :nth-child(4){margin-left:auto}
+}
+
+/* Common booking marks and mobile navigation. */
+.call-icon{display:inline-block;flex:none;vertical-align:middle;width:14px;height:14px;object-fit:contain}
+.icon-sparkle{width:17px;height:17px}
+.request-kind,.scheduled-info{display:inline-flex;align-items:center;gap:5px}
+.scheduled-info{display:flex;flex-wrap:wrap}
+.scheduled .scheduled-info .call-icon{width:13px;height:13px;margin:0}
+.rail-backdrop{display:none}
+@media(max-width:1220px){
+ .rail-backdrop{display:block;position:fixed;inset:52px 0 0;background:#18171d45;z-index:1}
+ .rail.expanded{overscroll-behavior:contain;box-shadow:6px 0 20px #18171d12}
+}
+@media(max-width:600px){
+ .bookings .menu{position:relative;min-height:52px}
+ .request-kind{margin-left:6px}
+ .scheduled .booking-avatar{margin-top:0}
+ .stats article>div{height:auto;min-height:58px}
+ .stats article>div img{width:15px;height:15px}
+ .stats b{margin-left:20px}
+ .request footer button:not(.action){min-height:36px}
+}
+@media(max-width:360px){
+ .scheduled>div:nth-child(3){min-width:100px}
+ .pitch button{max-width:100%}
+ .steps article{padding:20px}
 }
